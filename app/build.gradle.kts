@@ -15,8 +15,8 @@ android {
         // OGG/Opus включается только с API 29, это проверяется в коде.
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         // Vosk тянет нативные библиотеки под все процессоры; оставляем телефонные ARM.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
