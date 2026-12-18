@@ -85,4 +85,6 @@ ANDROID_HOME=/path/to/android-sdk ./gradlew recordPaparazziDebug
 
 ## License
 
-Лицензия на код пока не выбрана. Шрифты Manrope и JetBrains Mono распространяются по SIL Open Font License: тексты лежат в папке [licenses](licenses).
+Код распространяется по лицензии [PolyForm Noncommercial 1.0.0](LICENSE). Пользоваться приложением, изучать и менять код можно бесплатно в личных и других некоммерческих целях. Для коммерческого использования нужно отдельное разрешение автора.
+
+Шрифты Manrope и JetBrains Mono распространяются по SIL Open Font License: тексты лежат в папке [licenses](licenses).
