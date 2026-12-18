@@ -1,5 +1,7 @@
 package com.dia.record.ui
 
+import com.dia.record.R
+import androidx.compose.ui.res.stringResource
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -97,16 +99,17 @@ object TranscribeJobs {
     fun start(ctx: Context, id: String) {
         if (jobs.value[id]?.error == null && jobs.value.containsKey(id)) return
         val r = RecordApp.library.get(id) ?: return
-        jobs.update { it + (id to Job("Подготовка…", null)) }
+        val app = ctx.applicationContext
+        jobs.update { it + (id to Job(app.getString(R.string.preparing), null)) }
         scope.launch {
             try {
                 val res = Transcriber.run(ctx.applicationContext, RecordApp.library.file(r), r.durationMs, RecordApp.settings.value) { s, p ->
                     jobs.update { it + (id to Job(s, p)) }
                 }
-                RecordApp.library.update(id) { it.copy(transcript = res.text.ifBlank { "(речь не распознана)" }, transcriptSource = res.source) }
+                RecordApp.library.update(id) { it.copy(transcript = res.text.ifBlank { app.getString(R.string.no_speech) }, transcriptSource = res.source) }
                 jobs.update { it - id }
             } catch (e: Throwable) {
-                jobs.update { it + (id to Job("", null, e.message ?: "Не удалось расшифровать")) }
+                jobs.update { it + (id to Job("", null, e.message ?: app.getString(R.string.transcribe_failed))) }
             }
         }
     }
@@ -137,18 +140,18 @@ fun DetailScreen(id: String, onBack: () -> Unit) {
                         .padding(horizontal = DiaSpace.s5, vertical = DiaSpace.s2),
                 ) {
                     Text(
-                        SimpleDateFormat("EEEE", ru).format(Date(r.createdAt)).uppercase(ru),
+                        SimpleDateFormat("EEEE", appLocale).format(Date(r.createdAt)).uppercase(appLocale),
                         style = DiaTheme.type.caption.copy(letterSpacing = 0.2.em, fontSize = 10.sp), color = onInkColor().copy(alpha = 0.7f),
                     )
                     Text(
-                        SimpleDateFormat("d MMMM · HH:mm", ru).format(Date(r.createdAt)),
+                        localDate("dMMMM", r.createdAt) + " · " + formatTime(r.createdAt),
                         style = DiaTheme.type.label.copy(fontSize = 15.sp), color = onInkColor(),
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                RoundIconButton(Icons.Rounded.Share, "Поделиться", { share(ctx, r) })
+                RoundIconButton(Icons.Rounded.Share, stringResource(R.string.share), { share(ctx, r) })
                 Spacer(Modifier.width(DiaSpace.s2))
-                RoundIconButton(Icons.Rounded.Delete, "Удалить", { confirmDelete = true })
+                RoundIconButton(Icons.Rounded.Delete, stringResource(R.string.delete), { confirmDelete = true })
             }
 
             TitleField(r)
@@ -157,9 +160,9 @@ fun DetailScreen(id: String, onBack: () -> Unit) {
                 Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(DiaSpace.s2), verticalAlignment = Alignment.CenterVertically,
             ) {
-                Chip(lib.folders.firstOrNull { it.id == r.folderId }?.name ?: "Без папки", r.folderId != null, { folderPicker = true }, icon = Icons.Rounded.Folder)
+                Chip(lib.folders.firstOrNull { it.id == r.folderId }?.name ?: stringResource(R.string.no_folder), r.folderId != null, { folderPicker = true }, icon = Icons.Rounded.Folder)
                 Text(
-                    "${r.format.ext.uppercase()} · ${khz(r.sampleRate)} · ${if (r.channels == 2) "стерео" else "моно"} · ${formatBytes(RecordApp.library.file(r).length())}",
+                    "${r.format.ext.uppercase()} · ${khz(ctx, r.sampleRate)} · ${stringResource(if (r.channels == 2) R.string.stereo else R.string.mono)} · ${formatBytes(ctx, RecordApp.library.file(r).length())}",
                     style = DiaTheme.type.caption, color = c.textSubtle,
                 )
             }
@@ -167,13 +170,13 @@ fun DetailScreen(id: String, onBack: () -> Unit) {
             Player(r)
 
             DiaCard {
-                SectionLabel("Заметка")
+                SectionLabel(stringResource(R.string.note))
                 NoteField(r)
             }
 
             TranscriptCard(r)
 
-            Text("Записано: ${r.deviceName}", style = DiaTheme.type.caption, color = c.textSubtle)
+            Text(stringResource(R.string.recorded_with, r.deviceName), style = DiaTheme.type.caption, color = c.textSubtle)
         }
 
         BackCorner(Modifier.align(Alignment.BottomEnd), onBack)
@@ -182,27 +185,27 @@ fun DetailScreen(id: String, onBack: () -> Unit) {
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         containerColor = c.surface,
-        title = { Text("Удалить запись?", style = DiaTheme.type.h3) },
-        text = { Text("«${r.title}» удалится вместе с файлом, заметкой и расшифровкой.", style = DiaTheme.type.body, color = c.textMuted) },
+        title = { Text(stringResource(R.string.delete_q), style = DiaTheme.type.h3) },
+        text = { Text(stringResource(R.string.delete_text, r.title), style = DiaTheme.type.body, color = c.textMuted) },
         confirmButton = {
-            TextButton(onClick = { confirmDelete = false; onBack(); RecordApp.library.delete(r.id) }) { Text("Удалить", color = c.danger) }
+            TextButton(onClick = { confirmDelete = false; onBack(); RecordApp.library.delete(r.id) }) { Text(stringResource(R.string.delete), color = c.danger) }
         },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Отмена") } },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
     )
 
     if (folderPicker) {
         var creating by remember { mutableStateOf(false) }
-        if (creating) FolderNameDialog("Новая папка", "", onDismiss = { creating = false }) { name ->
+        if (creating) FolderNameDialog(stringResource(R.string.folder_new), "", onDismiss = { creating = false }) { name ->
             val f = RecordApp.library.addFolder(name)
             RecordApp.library.update(r.id) { it.copy(folderId = f.id) }
             creating = false; folderPicker = false
         } else AlertDialog(
             onDismissRequest = { folderPicker = false },
             containerColor = c.surface,
-            title = { Text("Папка", style = DiaTheme.type.h3) },
+            title = { Text(stringResource(R.string.folder_title), style = DiaTheme.type.h3) },
             text = {
                 Column {
-                    (listOf(null to "Без папки") + lib.folders.map { it.id to it.name }).forEach { (fid, name) ->
+                    (listOf(null to stringResource(R.string.no_folder)) + lib.folders.map { it.id to it.name }).forEach { (fid, name) ->
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = DiaSize.lg).clip(RoundedCornerShape(DiaRadius.md))
                                 .background(if (r.folderId == fid) c.accentSoft else androidx.compose.ui.graphics.Color.Transparent)
@@ -219,8 +222,8 @@ fun DetailScreen(id: String, onBack: () -> Unit) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { creating = true }) { Text("Новая папка") } },
-            dismissButton = { TextButton(onClick = { folderPicker = false }) { Text("Закрыть") } },
+            confirmButton = { TextButton(onClick = { creating = true }) { Text(stringResource(R.string.folder_new)) } },
+            dismissButton = { TextButton(onClick = { folderPicker = false }) { Text(stringResource(R.string.close)) } },
         )
     }
 }
@@ -254,7 +257,7 @@ private fun NoteField(r: Recording) {
         onDispose { if (text != RecordApp.library.get(r.id)?.note) RecordApp.library.update(r.id) { it.copy(note = text) } }
     }
     Box(Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
-        if (text.isEmpty()) Text("Что важно запомнить об этой записи?", style = DiaTheme.type.body, color = c.textSubtle)
+        if (text.isEmpty()) Text(stringResource(R.string.note_placeholder), style = DiaTheme.type.body, color = c.textSubtle)
         BasicTextField(
             value = text, onValueChange = { text = it },
             textStyle = DiaTheme.type.body.copy(color = c.text),
@@ -298,7 +301,7 @@ private fun Player(r: Recording) {
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) "Пауза" else "Слушать", Modifier.size(28.dp), tint = c.onAccent)
+                Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (playing) R.string.pause else R.string.listen), Modifier.size(28.dp), tint = c.onAccent)
             }
             Spacer(Modifier.width(DiaSpace.s3))
             Column(Modifier.weight(1f)) {
@@ -323,9 +326,9 @@ private fun Player(r: Recording) {
                         val p = (player!!.currentPosition - 10_000).coerceAtLeast(0); player.seekTo(p); pos = p.toFloat()
                     },
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Rounded.Replay10, "Назад на 10 секунд", tint = onInkColor()) }
+            ) { Icon(Icons.Rounded.Replay10, stringResource(R.string.back10), tint = onInkColor()) }
         }
-        if (player == null) Text("Файл не открывается", style = DiaTheme.type.caption, color = c.danger)
+        if (player == null) Text(stringResource(R.string.file_unreadable), style = DiaTheme.type.caption, color = c.danger)
     }
 }
 
@@ -339,10 +342,10 @@ private fun TranscriptCard(r: Recording) {
 
     DiaCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Расшифровка", Modifier.weight(1f))
+            SectionLabel(stringResource(R.string.sec_transcription), Modifier.weight(1f))
             if (r.transcriptSource.isNotEmpty()) {
                 Text(
-                    if (r.transcriptSource.startsWith("groq")) "Groq" else "На телефоне",
+                    if (r.transcriptSource.startsWith("groq")) "Groq" else stringResource(R.string.engine_local),
                     style = DiaTheme.type.caption, color = c.textSubtle, modifier = Modifier.padding(bottom = DiaSpace.s2),
                 )
             }
@@ -358,21 +361,21 @@ private fun TranscriptCard(r: Recording) {
                 SelectionContainer { Text(r.transcript, style = DiaTheme.type.body, color = c.text) }
                 Spacer(Modifier.height(DiaSpace.s3))
                 Row(horizontalArrangement = Arrangement.spacedBy(DiaSpace.s2)) {
-                    Chip("Копировать", false, {
+                    Chip(stringResource(R.string.copy), false, {
                         ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(r.title, r.transcript))
-                        Toast.makeText(ctx, "Текст скопирован", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, ctx.getString(R.string.copied), Toast.LENGTH_SHORT).show()
                     }, icon = Icons.Rounded.ContentCopy)
-                    Chip("Заново", false, { TranscribeJobs.start(ctx, r.id) }, icon = Icons.Rounded.Refresh)
+                    Chip(stringResource(R.string.redo), false, { TranscribeJobs.start(ctx, r.id) }, icon = Icons.Rounded.Refresh)
                 }
             }
             else -> {
                 Text(
-                    "Превратите запись в текст, чтобы искать по дневнику и быстро перечитывать.",
+                    stringResource(R.string.transcript_invite),
                     style = DiaTheme.type.bodySm, color = c.textMuted,
                 )
                 Spacer(Modifier.height(DiaSpace.s3))
                 Segmented(
-                    listOf(Engine.GROQ to "Groq API", Engine.LOCAL to "На телефоне"), s.engine,
+                    listOf(Engine.GROQ to "Groq API", Engine.LOCAL to stringResource(R.string.engine_local)), s.engine,
                     { e -> RecordApp.settings.update { it.copy(engine = e) } },
                 )
                 Spacer(Modifier.height(DiaSpace.s3))
@@ -384,7 +387,7 @@ private fun TranscriptCard(r: Recording) {
                 ) {
                     Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(DiaSpace.s2))
-                    Text("Расшифровать", style = DiaTheme.type.label.copy(fontWeight = FontWeight.W600))
+                    Text(stringResource(R.string.transcribe), style = DiaTheme.type.label.copy(fontWeight = FontWeight.W600))
                 }
             }
         }
@@ -409,13 +412,13 @@ private fun BackCorner(modifier: Modifier, onBack: () -> Unit) {
             .size(112.dp)
             .clip(RoundedCornerShape(topStartPercent = 100))
             .background(inkColor())
-            .clickable(role = Role.Button, onClickLabel = "Назад", onClick = onBack)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.back), onClick = onBack)
             .navigationBarsPadding(),
         contentAlignment = Alignment.Center,
     ) {
         Column(Modifier.padding(start = 28.dp, top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Назад", tint = onInkColor())
-            Text("НАЗАД", style = DiaTheme.type.caption.copy(letterSpacing = 0.16.em, fontSize = 10.sp), color = onInkColor())
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), tint = onInkColor())
+            Text(stringResource(R.string.back_caps), style = DiaTheme.type.caption.copy(letterSpacing = 0.16.em, fontSize = 10.sp), color = onInkColor())
         }
     }
 }

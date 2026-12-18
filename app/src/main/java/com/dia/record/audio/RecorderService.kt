@@ -31,6 +31,7 @@ class RecorderService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private val scope = CoroutineScope(Dispatchers.Main)
     private var watcher: Job? = null
+    private var holdsHeadset = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -49,25 +50,30 @@ class RecorderService : Service() {
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "record:recording").apply { acquire(6 * 60 * 60 * 1000L) }
         watcher = scope.launch {
             Recorder.state.distinctUntilChangedBy { it.status }.collect {
+                HeadsetButtons.updateState()
                 if (it.status == RecStatus.RECORDING || it.status == RecStatus.PAUSED) {
                     getSystemService(NotificationManager::class.java)
                         .notify(NOTIFICATION_ID, buildNotification(it.status == RecStatus.PAUSED))
                 }
             }
         }
+        HeadsetButtons.acquire(this)
+        holdsHeadset = true
         Recorder.start(this, RecordApp.settings.value) { scope.launch { stopSelf() } }
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         watcher?.cancel()
+        if (holdsHeadset) HeadsetButtons.release()
+        HeadsetButtons.updateState()
         wakeLock?.takeIf { it.isHeld }?.release()
         super.onDestroy()
     }
 
     private fun ensureChannel() {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Запись", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW))
     }
 
     private fun buildNotification(paused: Boolean): Notification {
@@ -80,14 +86,14 @@ class RecorderService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notify)
-            .setContentTitle(if (paused) "Запись на паузе" else "Идёт запись")
-            .setContentText(Recorder.state.value.deviceName.ifEmpty { "Микрофон" })
+            .setContentTitle(getString(if (paused) R.string.notif_paused else R.string.notif_recording))
+            .setContentText(Recorder.state.value.deviceName.ifEmpty { getString(R.string.microphone) })
             .setOngoing(true)
             .setUsesChronometer(!paused)
             .setWhen(System.currentTimeMillis() - Recorder.state.value.elapsedMs)
             .setContentIntent(open)
-            .addAction(0, if (paused) "Продолжить" else "Пауза", action(if (paused) ACTION_RESUME else ACTION_PAUSE, 1))
-            .addAction(0, "Стоп", action(ACTION_STOP, 2))
+            .addAction(0, getString(if (paused) R.string.resume else R.string.pause), action(if (paused) ACTION_RESUME else ACTION_PAUSE, 1))
+            .addAction(0, getString(R.string.notif_stop), action(ACTION_STOP, 2))
             .build()
     }
 

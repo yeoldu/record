@@ -1,5 +1,6 @@
 package com.dia.record.ui
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.dia.record.R
 import com.dia.record.RecordApp
 import com.dia.record.audio.RecState
 import com.dia.record.audio.RecStatus
@@ -84,7 +86,7 @@ fun RecordingScreen(rec: RecState) {
             )
             Spacer(Modifier.width(DiaSpace.s2))
             Text(
-                if (rec.status == RecStatus.STARTING) "ПОДКЛЮЧЕНИЕ" else if (paused) "ПАУЗА" else "ЗАПИСЬ",
+                stringResource(if (rec.status == RecStatus.STARTING) R.string.rec_connecting else if (paused) R.string.rec_paused else R.string.rec_live),
                 style = DiaTheme.type.caption.copy(letterSpacing = 0.2.em), color = onInkColor(),
             )
         }
@@ -106,7 +108,7 @@ fun RecordingScreen(rec: RecState) {
         Waveform(rec.levels, Modifier.fillMaxWidth().height(120.dp))
         Spacer(Modifier.height(DiaSpace.s3))
         Text(
-            if (rec.clipping) "Перегруз — уменьшите усиление" else " ",
+            if (rec.clipping) stringResource(R.string.rec_clipping) else " ",
             style = DiaTheme.type.label, color = c.danger,
         )
         Spacer(Modifier.weight(1f))
@@ -122,7 +124,7 @@ fun RecordingScreen(rec: RecState) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DiaSpace.s8)) {
             RoundIconButton(
                 if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                if (paused) "Продолжить" else "Пауза",
+                stringResource(if (paused) R.string.resume else R.string.pause),
                 { if (paused) Recorder.resume() else Recorder.pause() },
                 size = 56.dp, enabled = rec.status != RecStatus.STARTING,
             )
@@ -132,7 +134,7 @@ fun RecordingScreen(rec: RecState) {
             ) {
                 Box(
                     Modifier.size(64.dp).clip(CircleShape).background(c.accent)
-                        .clickable(role = Role.Button, onClickLabel = "Остановить и сохранить") { Recorder.stop() },
+                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.stop_save)) { Recorder.stop() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.size(22.dp).clip(RoundedCornerShape(DiaRadius.sm)).background(c.onAccent))
@@ -141,7 +143,7 @@ fun RecordingScreen(rec: RecState) {
             Spacer(Modifier.size(56.dp))
         }
         Spacer(Modifier.height(DiaSpace.s2))
-        Text("Стоп — сохранить запись", style = DiaTheme.type.caption, color = c.textSubtle)
+        Text(stringResource(if (settings.headsetButton) R.string.stop_hint_headset else R.string.stop_hint), style = DiaTheme.type.caption, color = c.textSubtle)
     }
 }
 

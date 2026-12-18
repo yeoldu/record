@@ -1,6 +1,8 @@
 package com.dia.record
 
+import android.content.Context
 import android.os.Bundle
+import com.dia.record.audio.HeadsetButtons
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -14,6 +16,20 @@ import com.dia.record.ui.AppRoot
 import com.dia.record.ui.theme.DiaTheme
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(AppLocale.wrap(newBase))
+
+    // Пока экран виден, кнопка гарнитуры может начать запись.
+    override fun onStart() {
+        super.onStart()
+        HeadsetButtons.appVisible = true
+        HeadsetButtons.acquire(this)
+    }
+
+    override fun onStop() {
+        HeadsetButtons.appVisible = false
+        HeadsetButtons.release()
+        super.onStop()
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {

@@ -9,6 +9,7 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Build
 import android.util.Log
+import com.dia.record.R
 import com.dia.record.RecordApp
 import com.dia.record.data.AppSettings
 import com.dia.record.data.Recording
@@ -114,7 +115,7 @@ object Recorder {
                 if (ar?.state == AudioRecord.STATE_INITIALIZED) { rec = ar; rate = r; ch = c; break@loop }
                 ar?.release()
             }
-            val ar = rec ?: error("Микрофон не открылся. Проверьте, не занят ли он другим приложением.")
+            val ar = rec ?: error(ctx.getString(R.string.err_mic_busy))
             if (device != null) ar.preferredDevice = device
 
             val time = Date()
@@ -126,11 +127,11 @@ object Recorder {
             ar.startRecording()
             val routed: AudioDeviceInfo? = ar.routedDevice
             val devName = (routed ?: device)?.let { d -> listMics(ctx).firstOrNull { it.key == deviceKey(d) }?.name ?: d.productName.toString() }
-                ?: "Микрофон телефона"
+                ?: ctx.getString(R.string.phone_mic)
             val cfg = buildString {
                 append(s.format.ext.uppercase()); append(" · ")
-                append(com.dia.record.ui.khz(rate)); append(" · ")
-                append(if (ch == 2) "стерео" else "моно")
+                append(com.dia.record.ui.khz(ctx, rate)); append(" · ")
+                append(ctx.getString(if (ch == 2) R.string.stereo else R.string.mono))
             }
             _state.value = RecState(status = RecStatus.RECORDING, deviceName = devName, config = cfg)
 
@@ -141,7 +142,7 @@ object Recorder {
             try {
                 while (running) {
                     val n = ar.read(buf, 0, buf.size)
-                    if (n <= 0) { if (n < 0) error("Ошибка чтения микрофона ($n)"); continue }
+                    if (n <= 0) { if (n < 0) error(ctx.getString(R.string.err_mic_read, n)); continue }
                     if (paused) continue
                     val g = gain
                     var peak = 0
@@ -174,7 +175,7 @@ object Recorder {
                 _state.value = RecState()
                 return
             }
-            val title = "Запись " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(time)
+            val title = ctx.getString(R.string.rec_default_title, SimpleDateFormat("HH:mm", Locale.getDefault()).format(time))
             RecordApp.library.add(
                 Recording(
                     id = id, fileName = fileName, title = title, createdAt = time.time, durationMs = durationMs,

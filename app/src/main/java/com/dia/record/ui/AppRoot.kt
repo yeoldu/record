@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import com.dia.record.R
 import com.dia.record.audio.RecStatus
 import com.dia.record.audio.Recorder
 import com.dia.record.audio.RecorderService
@@ -48,7 +49,7 @@ fun AppRoot() {
     }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { res ->
         if (res[Manifest.permission.RECORD_AUDIO] == true) RecorderService.start(ctx)
-        else Toast.makeText(ctx, "Без доступа к микрофону запись невозможна", Toast.LENGTH_LONG).show()
+        else Toast.makeText(ctx, ctx.getString(R.string.mic_denied), Toast.LENGTH_LONG).show()
     }
     val startRecording = {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {

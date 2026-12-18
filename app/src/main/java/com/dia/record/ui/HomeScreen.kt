@@ -1,5 +1,7 @@
 package com.dia.record.ui
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -62,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.dia.record.R
 import com.dia.record.RecordApp
 import com.dia.record.data.Folder
 import com.dia.record.data.Recording
@@ -102,7 +105,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onRecord: () ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         MonthPill(weekDays.first())
                         Spacer(Modifier.weight(1f))
-                        RoundIconButton(Icons.Rounded.Settings, "Настройки", onSettings)
+                        RoundIconButton(Icons.Rounded.Settings, stringResource(R.string.settings), onSettings)
                     }
                     Spacer(Modifier.height(DiaSpace.s6))
                     WeekStrip(
@@ -117,14 +120,14 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onRecord: () ->
                     contentPadding = PaddingValues(horizontal = DiaSpace.s5, vertical = DiaSpace.s5),
                     horizontalArrangement = Arrangement.spacedBy(DiaSpace.s2),
                 ) {
-                    item { Chip("Все записи", folderFilter == null, { folderFilter = null }) }
+                    item { Chip(stringResource(R.string.all_recordings), folderFilter == null, { folderFilter = null }) }
                     items(lib.folders, key = { it.id }) { f ->
                         Chip(
                             f.name, folderFilter == f.id, { folderFilter = if (folderFilter == f.id) null else f.id },
                             icon = Icons.Rounded.Folder, onLongClick = { editFolder = f },
                         )
                     }
-                    item { Chip("Папка", false, { newFolder = true }, icon = Icons.Rounded.Add) }
+                    item { Chip(stringResource(R.string.folder_add), false, { newFolder = true }, icon = Icons.Rounded.Add) }
                 }
             }
             if (selectedDay != null) item {
@@ -132,8 +135,8 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onRecord: () ->
                     Modifier.padding(horizontal = DiaSpace.s5).padding(bottom = DiaSpace.s3),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(dayTitle(dayStartFromKey(selectedDay!!)), style = DiaTheme.type.h3, color = c.text, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { selectedDay = null }) { Text("Все дни", style = DiaTheme.type.label) }
+                    Text(dayTitle(LocalContext.current, dayStartFromKey(selectedDay!!)), style = DiaTheme.type.h3, color = c.text, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { selectedDay = null }) { Text(stringResource(R.string.all_days), style = DiaTheme.type.label) }
                 }
             }
             if (visible.isEmpty()) item { EmptyState(lib.recordings.isEmpty()) }
@@ -144,7 +147,7 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onRecord: () ->
                 if (selectedDay == null && dk != lastDay) {
                     lastDay = dk
                     item(key = "d$dk") {
-                        SectionLabel(dayTitle(r.createdAt), Modifier.padding(start = DiaSpace.s5, top = DiaSpace.s3))
+                        SectionLabel(dayTitle(LocalContext.current, r.createdAt), Modifier.padding(start = DiaSpace.s5, top = DiaSpace.s3))
                     }
                 }
                 item(key = r.id) {
@@ -156,12 +159,12 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onRecord: () ->
         BottomRecordBar(Modifier.align(Alignment.BottomCenter), onRecord = onRecord, onSettings = { quickSettings = true })
     }
 
-    if (newFolder) FolderNameDialog("Новая папка", "", onDismiss = { newFolder = false }) {
+    if (newFolder) FolderNameDialog(stringResource(R.string.folder_new), "", onDismiss = { newFolder = false }) {
         RecordApp.library.addFolder(it); newFolder = false
     }
     editFolder?.let { f ->
         FolderNameDialog(
-            "Папка", f.name, onDismiss = { editFolder = null },
+            stringResource(R.string.folder_title), f.name, onDismiss = { editFolder = null },
             onDelete = { RecordApp.library.deleteFolder(f.id); if (folderFilter == f.id) folderFilter = null; editFolder = null },
         ) { RecordApp.library.renameFolder(f.id, it); editFolder = null }
     }
@@ -174,14 +177,14 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onRecord: () ->
 
 @Composable
 private fun MonthPill(weekStartMs: Long, modifier: Modifier = Modifier) {
-    val month = SimpleDateFormat("LLLL, yyyy", ru).format(Date(weekStartMs)).replaceFirstChar { it.uppercase() }
+    val month = localDate("LLLLyyyy", weekStartMs).replaceFirstChar { it.uppercase(appLocale) }
     Column(
         modifier
             .clip(RoundedCornerShape(percent = 50))
             .background(inkColor())
             .padding(horizontal = DiaSpace.s6, vertical = DiaSpace.s3),
     ) {
-        Text("АУДИОДНЕВНИК", style = DiaTheme.type.caption.copy(letterSpacing = 0.24.em, fontSize = 10.sp), color = onInkColor().copy(alpha = 0.7f))
+        Text(stringResource(R.string.home_caption), style = DiaTheme.type.caption.copy(letterSpacing = 0.24.em, fontSize = 10.sp), color = onInkColor().copy(alpha = 0.7f))
         Text(month, style = DiaTheme.type.h3, color = onInkColor(), maxLines = 1, softWrap = false)
     }
 }
@@ -191,7 +194,7 @@ private fun WeekStrip(days: List<Long>, selected: Int?, marked: Set<Int>, onSele
     val c = DiaTheme.colors
     val today = dayKey(System.currentTimeMillis())
     Row(verticalAlignment = Alignment.CenterVertically) {
-        StripArrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Прошлая неделя", onPrev)
+        StripArrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.prev_week), onPrev)
         days.forEach { d ->
             val key = dayKey(d)
             val isSel = key == selected
@@ -207,7 +210,7 @@ private fun WeekStrip(days: List<Long>, selected: Int?, marked: Set<Int>, onSele
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    SimpleDateFormat("EE", ru).format(Date(d)).replaceFirstChar { it.uppercase() },
+                    SimpleDateFormat("EE", appLocale).format(Date(d)).replaceFirstChar { it.uppercase(appLocale) },
                     style = DiaTheme.type.caption, color = if (isToday) c.text else c.textSubtle,
                 )
                 Spacer(Modifier.height(DiaSpace.s1))
@@ -228,7 +231,7 @@ private fun WeekStrip(days: List<Long>, selected: Int?, marked: Set<Int>, onSele
                 Box(Modifier.size(5.dp).clip(CircleShape).background(if (key in marked) c.text else Color.Transparent))
             }
         }
-        StripArrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Следующая неделя", onNext)
+        StripArrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.next_week), onNext)
     }
 }
 
@@ -276,8 +279,8 @@ private fun RecordingRow(r: Recording, folderName: String?, onClick: () -> Unit)
                     style = DiaTheme.type.caption, color = c.textSubtle, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (r.note.isNotBlank()) Icon(Icons.AutoMirrored.Rounded.Notes, "Есть заметка", Modifier.size(14.dp), tint = c.textSubtle)
-                if (r.transcript.isNotBlank()) Icon(Icons.AutoMirrored.Rounded.TextSnippet, "Есть расшифровка", Modifier.size(14.dp), tint = c.accent)
+                if (r.note.isNotBlank()) Icon(Icons.AutoMirrored.Rounded.Notes, stringResource(R.string.has_note), Modifier.size(14.dp), tint = c.textSubtle)
+                if (r.transcript.isNotBlank()) Icon(Icons.AutoMirrored.Rounded.TextSnippet, stringResource(R.string.has_transcript), Modifier.size(14.dp), tint = c.accent)
             }
         }
     }
@@ -290,13 +293,12 @@ private fun EmptyState(noRecordings: Boolean) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            if (noRecordings) "Здесь будет ваш аудиодневник" else "Здесь пока пусто",
+            stringResource(if (noRecordings) R.string.empty_title_first else R.string.empty_title),
             style = DiaTheme.type.h3, color = DiaTheme.colors.text,
         )
         Spacer(Modifier.height(DiaSpace.s2))
         Text(
-            if (noRecordings) "Нажмите на кнопку записи внизу и расскажите, как прошёл день."
-            else "В этот день или в этой папке записей нет.",
+            stringResource(if (noRecordings) R.string.empty_text_first else R.string.empty_text),
             style = DiaTheme.type.bodySm, color = DiaTheme.colors.textMuted,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
@@ -326,9 +328,9 @@ private fun BottomRecordBar(modifier: Modifier, onRecord: () -> Unit, onSettings
                 Icon(if (mic?.isBluetooth == true) Icons.Rounded.Bluetooth else Icons.Rounded.Tune, null, Modifier.size(18.dp), tint = c.textMuted)
                 Spacer(Modifier.width(6.dp))
                 Column {
-                    Text(mic?.name ?: "Авто", style = DiaTheme.type.caption, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(mic?.name ?: stringResource(R.string.mic_auto_short), style = DiaTheme.type.caption, color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        "${s.format.ext.uppercase()} · ${if (s.stereo) "стерео" else "моно"}",
+                        "${s.format.ext.uppercase()} · ${stringResource(if (s.stereo) R.string.stereo else R.string.mono)}",
                         style = DiaTheme.type.caption, color = c.textSubtle, maxLines = 1,
                     )
                 }
@@ -340,9 +342,9 @@ private fun BottomRecordBar(modifier: Modifier, onRecord: () -> Unit, onSettings
             ) {
                 Box(
                     Modifier.size(64.dp).clip(CircleShape).background(c.accent)
-                        .clickable(role = Role.Button, onClickLabel = "Начать запись", onClick = onRecord),
+                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.start_recording), onClick = onRecord),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.Mic, "Начать запись", Modifier.size(30.dp), tint = c.onAccent) }
+                ) { Icon(Icons.Rounded.Mic, stringResource(R.string.start_recording), Modifier.size(30.dp), tint = c.onAccent) }
             }
             Spacer(Modifier.width(DiaSpace.s4))
             Spacer(Modifier.width(120.dp))
@@ -357,19 +359,19 @@ fun FolderNameDialog(title: String, initial: String, onDismiss: () -> Unit, onDe
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = DiaTheme.colors.surface,
-        title = { Text(if (confirmDelete) "Удалить папку «$initial»?" else title, style = DiaTheme.type.h3) },
+        title = { Text(if (confirmDelete) stringResource(R.string.folder_delete_q, initial) else title, style = DiaTheme.type.h3) },
         text = {
-            if (confirmDelete) Text("Записи из неё останутся в списке «Все записи».", style = DiaTheme.type.body, color = DiaTheme.colors.textMuted)
-            else OutlinedTextField(name, { name = it }, singleLine = true, placeholder = { Text("Например, Работа") })
+            if (confirmDelete) Text(stringResource(R.string.folder_delete_text), style = DiaTheme.type.body, color = DiaTheme.colors.textMuted)
+            else OutlinedTextField(name, { name = it }, singleLine = true, placeholder = { Text(stringResource(R.string.folder_placeholder)) })
         },
         confirmButton = {
-            if (confirmDelete) TextButton(onClick = { onDelete?.invoke() }) { Text("Удалить", color = DiaTheme.colors.danger) }
-            else TextButton(onClick = { onSave(name) }, enabled = name.isNotBlank()) { Text("Сохранить") }
+            if (confirmDelete) TextButton(onClick = { onDelete?.invoke() }) { Text(stringResource(R.string.delete), color = DiaTheme.colors.danger) }
+            else TextButton(onClick = { onSave(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.save)) }
         },
         dismissButton = {
             Row {
-                if (onDelete != null && !confirmDelete) TextButton(onClick = { confirmDelete = true }) { Text("Удалить", color = DiaTheme.colors.danger) }
-                TextButton(onClick = onDismiss) { Text("Отмена") }
+                if (onDelete != null && !confirmDelete) TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete), color = DiaTheme.colors.danger) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         },
     )

@@ -38,12 +38,19 @@ import com.dia.record.ui.theme.DiaRadius
 import com.dia.record.ui.theme.DiaSize
 import com.dia.record.ui.theme.DiaSpace
 import com.dia.record.ui.theme.DiaTheme
+import android.content.Context
+import com.dia.record.R
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-val ru: Locale = Locale("ru")
+/** Язык форматирования дат: текущий язык приложения. */
+val appLocale: Locale get() = Locale.getDefault()
+
+/** Дата по шаблону-«скелету» ICU: порядок и падежи подбираются под язык (LLLLyyyy → «Декабрь 2026», «2026년 12월»). */
+fun localDate(skeleton: String, t: Long): String =
+    SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(appLocale, skeleton), appLocale).format(Date(t))
 
 /** «Чернильный» цвет плашек из референса: чёрный на светлой теме и светлый на тёмной. */
 @Composable
@@ -67,7 +74,7 @@ fun DiaCard(modifier: Modifier = Modifier, padding: Dp = DiaSpace.s4, content: @
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text.uppercase(ru), style = DiaTheme.type.caption, color = DiaTheme.colors.textSubtle,
+        text.uppercase(appLocale), style = DiaTheme.type.caption, color = DiaTheme.colors.textSubtle,
         modifier = modifier.padding(bottom = DiaSpace.s2),
     )
 }
@@ -158,28 +165,26 @@ fun formatDuration(ms: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
 
-fun formatTime(t: Long): String = SimpleDateFormat("HH:mm", ru).format(Date(t))
+fun formatTime(t: Long): String = SimpleDateFormat("HH:mm", appLocale).format(Date(t))
 
 fun dayKey(t: Long): Int {
     val c = Calendar.getInstance().apply { timeInMillis = t }
     return c.get(Calendar.YEAR) * 1000 + c.get(Calendar.DAY_OF_YEAR)
 }
 
-fun dayTitle(t: Long): String {
+fun dayTitle(ctx: Context, t: Long): String {
     val today = dayKey(System.currentTimeMillis())
     val yesterday = dayKey(System.currentTimeMillis() - 86_400_000L)
     return when (dayKey(t)) {
-        today -> "Сегодня"
-        yesterday -> "Вчера"
-        else -> SimpleDateFormat("d MMMM, EEEE", ru).format(Date(t))
+        today -> ctx.getString(R.string.today)
+        yesterday -> ctx.getString(R.string.yesterday)
+        else -> localDate("dMMMMEEEE", t)
     }
 }
 
-fun formatBytes(b: Long): String = when {
-    b >= 1024 * 1024 -> "%.1f МБ".format(b / 1024f / 1024f)
-    else -> "${(b / 1024).coerceAtLeast(1)} КБ"
-}
+/** Размер файла системными единицами («1,2 МБ», «1.2 MB»). */
+fun formatBytes(ctx: Context, b: Long): String = android.text.format.Formatter.formatShortFileSize(ctx, b)
 
 /** 44100 → «44.1 кГц», 22050 → «22.05 кГц», 16000 → «16 кГц». */
-fun khz(rate: Int): String =
-    java.math.BigDecimal(rate).divide(java.math.BigDecimal(1000)).stripTrailingZeros().toPlainString() + " кГц"
+fun khz(ctx: Context, rate: Int): String =
+    ctx.getString(R.string.khz, java.math.BigDecimal(rate).divide(java.math.BigDecimal(1000)).stripTrailingZeros().toPlainString())

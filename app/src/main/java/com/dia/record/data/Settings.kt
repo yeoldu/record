@@ -6,10 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class AudioFormatType(val label: String, val ext: String, val mime: String) {
-    M4A("M4A · AAC", "m4a", "audio/mp4"),
-    OGG("OGG · Opus", "ogg", "audio/ogg"),
-    WAV("WAV · без сжатия", "wav", "audio/wav");
+enum class AudioFormatType(val ext: String, val mime: String) {
+    M4A("m4a", "audio/mp4"),
+    OGG("ogg", "audio/ogg"),
+    WAV("wav", "audio/wav");
 
     /** Opus в OGG пишет только MediaMuxer с Android 10. */
     val supported: Boolean get() = this != OGG || Build.VERSION.SDK_INT >= 29
@@ -26,7 +26,7 @@ enum class AudioFormatType(val label: String, val ext: String, val mime: String)
 
 enum class Engine { GROQ, LOCAL }
 
-enum class ThemeMode(val label: String) { SYSTEM("Как в системе"), LIGHT("Светлая"), DARK("Тёмная") }
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class AppSettings(
     /**
@@ -42,10 +42,11 @@ data class AppSettings(
     val engine: Engine = Engine.GROQ,
     val groqKey: String = "",
     val groqModel: String = "whisper-large-v3-turbo",
-    /** Код языка для расшифровки; пусто — определить автоматически. */
+    /** Код языка речи (см. speechLanguages); пусто — Groq определит сам. Vosk берёт модель этого языка. */
     val language: String = "ru",
-    val voskModel: String = "ru",
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    /** Кнопка на гарнитуре (play/pause или «ответить») начинает и останавливает запись. */
+    val headsetButton: Boolean = true,
 )
 
 class SettingsStore(context: Context) {
@@ -75,7 +76,7 @@ class SettingsStore(context: Context) {
             groqKey = prefs.getString("groqKey", d.groqKey)!!,
             groqModel = prefs.getString("groqModel", d.groqModel)!!,
             language = prefs.getString("language", d.language)!!,
-            voskModel = prefs.getString("voskModel", d.voskModel)!!,
+            headsetButton = prefs.getBoolean("headsetButton", d.headsetButton),
             theme = runCatching { ThemeMode.valueOf(prefs.getString("theme", d.theme.name)!!) }.getOrDefault(d.theme),
         )
     }
@@ -92,7 +93,7 @@ class SettingsStore(context: Context) {
             .putString("groqKey", s.groqKey)
             .putString("groqModel", s.groqModel)
             .putString("language", s.language)
-            .putString("voskModel", s.voskModel)
+            .putBoolean("headsetButton", s.headsetButton)
             .putString("theme", s.theme.name)
             .apply()
     }

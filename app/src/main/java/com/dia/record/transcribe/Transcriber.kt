@@ -3,10 +3,12 @@ package com.dia.record.transcribe
 import android.content.Context
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import com.dia.record.R
 import com.dia.record.audio.CodecSink
 import com.dia.record.audio.decodeToMono
 import com.dia.record.data.AppSettings
 import com.dia.record.data.Engine
+import com.dia.record.data.speechLanguage
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
@@ -30,7 +32,7 @@ object Transcriber {
     fun run(ctx: Context, file: File, durationMs: Long, s: AppSettings, progress: Progress): TranscriptResult =
         when (s.engine) {
             Engine.GROQ -> TranscriptResult(Groq.transcribe(ctx, file, durationMs, s, progress), "groq:${s.groqModel}")
-            Engine.LOCAL -> TranscriptResult(Vosk.transcribe(ctx, file, durationMs, s.voskModel, progress), "vosk:${s.voskModel}")
+            Engine.LOCAL -> TranscriptResult(Vosk.transcribe(ctx, file, durationMs, s.language, progress), "vosk:${s.language}")
         }
 }
 
@@ -41,9 +43,10 @@ object Groq {
     private const val MAX_BYTES = 24L * 1024 * 1024
     private const val CHUNK_MS = 10 * 60 * 1000L
 
+    /** id модели и строка с её описанием. */
     val models = listOf(
-        "whisper-large-v3-turbo" to "Whisper Large v3 Turbo · быстрее",
-        "whisper-large-v3" to "Whisper Large v3 · точнее",
+        "whisper-large-v3-turbo" to R.string.groq_turbo,
+        "whisper-large-v3" to R.string.groq_full,
     )
 
     private val http = OkHttpClient.Builder()
@@ -53,24 +56,24 @@ object Groq {
         .build()
 
     fun transcribe(ctx: Context, file: File, durationMs: Long, s: AppSettings, progress: Progress): String {
-        if (s.groqKey.isBlank()) throw IOException("Добавьте ключ Groq API в настройках")
+        if (s.groqKey.isBlank()) throw IOException(ctx.getString(R.string.err_groq_key))
         if (file.length() <= MAX_BYTES) {
-            progress("Отправка в Groq…", null)
-            return send(file, s)
+            progress(ctx.getString(R.string.prog_groq_send), null)
+            return send(ctx, file, s)
         }
         // Большой файл: пережимаем в M4A 16 кГц моно кусками по 10 минут и отправляем по очереди.
         val parts = splitToM4a(ctx, file, durationMs, progress)
         try {
             return parts.mapIndexed { i, part ->
-                progress("Расшифровка части ${i + 1} из ${parts.size}…", (i + 0.5f) / parts.size)
-                send(part, s)
+                progress(ctx.getString(R.string.prog_groq_part, i + 1, parts.size), (i + 0.5f) / parts.size)
+                send(ctx, part, s)
             }.joinToString("\n\n")
         } finally {
             parts.forEach { it.delete() }
         }
     }
 
-    private fun send(file: File, s: AppSettings): String {
+    private fun send(ctx: Context, file: File, s: AppSettings): String {
         val body = MultipartBody.Builder().setType(MultipartBody.FORM)
             .addFormDataPart("file", file.name, file.asRequestBody("application/octet-stream".toMediaType()))
             .addFormDataPart("model", s.groqModel)
@@ -85,10 +88,10 @@ object Groq {
                 val msg = runCatching { JSONObject(text).getJSONObject("error").getString("message") }.getOrNull()
                 throw IOException(
                     when (resp.code) {
-                        401 -> "Groq не принял ключ. Проверьте его в настройках."
-                        413 -> "Файл слишком большой для Groq."
-                        429 -> "Превышен лимит Groq. Попробуйте позже."
-                        else -> "Groq: ${msg ?: "ошибка ${resp.code}"}"
+                        401 -> ctx.getString(R.string.err_groq_401)
+                        413 -> ctx.getString(R.string.err_groq_413)
+                        429 -> ctx.getString(R.string.err_groq_429)
+                        else -> ctx.getString(R.string.err_groq_other, msg ?: ctx.getString(R.string.err_groq_code, resp.code))
                     }
                 )
             }
@@ -118,7 +121,7 @@ object Groq {
                     off += take; inPart += take; total += take
                     if (inPart >= perPart) { sink!!.close(); sink = null }
                 }
-                if (durationMs > 0) progress("Подготовка файла…", (total * 1000f / rate / durationMs * 0.3f).coerceAtMost(0.3f))
+                if (durationMs > 0) progress(ctx.getString(R.string.prog_prepare_file), (total * 1000f / rate / durationMs * 0.3f).coerceAtMost(0.3f))
             }
         } finally {
             sink?.close()
@@ -128,13 +131,6 @@ object Groq {
 }
 
 object Vosk {
-    data class VoskModel(val code: String, val label: String, val url: String, val sizeMb: Int)
-
-    val models = listOf(
-        VoskModel("ru", "Русский", "https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip", 45),
-        VoskModel("en", "English", "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip", 40),
-        VoskModel("ko", "한국어", "https://alphacephei.com/vosk/models/vosk-model-small-ko-0.22.zip", 82),
-    )
 
     private val http = OkHttpClient.Builder().readTimeout(2, TimeUnit.MINUTES).build()
 
@@ -145,15 +141,16 @@ object Vosk {
 
     /** Скачивает zip модели и распаковывает его без верхней папки архива. */
     fun download(ctx: Context, code: String, progress: (Float) -> Unit) {
-        val m = models.first { it.code == code }
+        val m = speechLanguage(code)!!
+        val url = m.voskUrl!!
         val target = dir(ctx, code)
         target.deleteRecursively()
         val tmp = File(ctx.cacheDir, "vosk_$code.zip")
         try {
-            http.newCall(Request.Builder().url(m.url).build()).execute().use { resp ->
-                if (!resp.isSuccessful) throw IOException("Не удалось скачать модель: ${resp.code}")
+            http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+                if (!resp.isSuccessful) throw IOException(ctx.getString(R.string.err_vosk_download, resp.code))
                 val body = resp.body!!
-                val total = body.contentLength().takeIf { it > 0 } ?: (m.sizeMb * 1024L * 1024)
+                val total = body.contentLength().takeIf { it > 0 } ?: (m.voskMb * 1024L * 1024)
                 body.byteStream().use { input ->
                     tmp.outputStream().use { out ->
                         val buf = ByteArray(64 * 1024)
@@ -176,7 +173,7 @@ object Vosk {
                     if (e.isDirectory) out.mkdirs() else { out.parentFile?.mkdirs(); out.outputStream().use { zip.copyTo(it) } }
                 }
             }
-            File(target, "ready").writeText(m.url)
+            File(target, "ready").writeText(url)
             progress(1f)
         } catch (e: Exception) {
             target.deleteRecursively()
@@ -187,8 +184,10 @@ object Vosk {
     }
 
     fun transcribe(ctx: Context, file: File, durationMs: Long, code: String, progress: Progress): String {
-        if (!isInstalled(ctx, code)) throw IOException("Скачайте модель для локальной расшифровки в настройках")
-        progress("Загрузка модели…", null)
+        if (code.isEmpty()) throw IOException(ctx.getString(R.string.vosk_need_lang))
+        if (speechLanguage(code)?.vosk == null) throw IOException(ctx.getString(R.string.vosk_unsupported))
+        if (!isInstalled(ctx, code)) throw IOException(ctx.getString(R.string.err_vosk_model))
+        progress(ctx.getString(R.string.prog_vosk_load), null)
         val model = Model(dir(ctx, code).absolutePath)
         val rec = Recognizer(model, 16000f)
         val parts = mutableListOf<String>()
@@ -197,13 +196,15 @@ object Vosk {
             decodeToMono(file, 16000) { pcm, n ->
                 if (rec.acceptWaveForm(pcm, n)) JSONObject(rec.result).optString("text").takeIf { it.isNotBlank() }?.let(parts::add)
                 samples += n
-                if (durationMs > 0) progress("Расшифровка на телефоне…", (samples / 16f / durationMs).coerceAtMost(1f))
+                if (durationMs > 0) progress(ctx.getString(R.string.prog_vosk), (samples / 16f / durationMs).coerceAtMost(1f))
             }
             JSONObject(rec.finalResult).optString("text").takeIf { it.isNotBlank() }?.let(parts::add)
         } finally {
             rec.close(); model.close()
         }
-        // Vosk отдаёт фразы без знаков препинания: делаем из каждой предложение.
+        // Китайская и японская модели отдают иероглифы через пробел: убираем пробелы.
+        if (code == "zh" || code == "ja") return parts.joinToString("") { it.replace(" ", "") }
+        // Остальные отдают фразы без знаков препинания: делаем из каждой предложение.
         return parts.joinToString(" ") { p -> p.replaceFirstChar { it.uppercase() } + "." }
     }
 }

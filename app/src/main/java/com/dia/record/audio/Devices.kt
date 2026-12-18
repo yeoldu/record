@@ -7,11 +7,12 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import com.dia.record.R
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-data class MicDevice(val key: String, val name: String, val kind: String, val isBluetooth: Boolean, val stereo: Boolean)
+data class MicDevice(val key: String, val name: String, val kind: MicKind, val isBluetooth: Boolean, val stereo: Boolean)
 
 private val bluetoothTypes = buildSet {
     add(AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
@@ -20,13 +21,23 @@ private val bluetoothTypes = buildSet {
 
 fun AudioDeviceInfo.isBluetoothMic() = type in bluetoothTypes
 
-private fun kindOf(d: AudioDeviceInfo): String = when (d.type) {
-    AudioDeviceInfo.TYPE_BUILTIN_MIC -> "Встроенный"
-    AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth"
-    AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Проводная гарнитура"
-    AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_ACCESSORY -> "USB"
-    AudioDeviceInfo.TYPE_TELEPHONY -> "Телефония"
-    else -> if (Build.VERSION.SDK_INT >= 31 && d.type == AudioDeviceInfo.TYPE_BLE_HEADSET) "Bluetooth LE" else "Другой"
+enum class MicKind { BUILTIN, BLUETOOTH, BLE, WIRED, USB, OTHER }
+
+private fun kindOf(d: AudioDeviceInfo): MicKind = when (d.type) {
+    AudioDeviceInfo.TYPE_BUILTIN_MIC -> MicKind.BUILTIN
+    AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> MicKind.BLUETOOTH
+    AudioDeviceInfo.TYPE_WIRED_HEADSET -> MicKind.WIRED
+    AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_ACCESSORY -> MicKind.USB
+    else -> if (Build.VERSION.SDK_INT >= 31 && d.type == AudioDeviceInfo.TYPE_BLE_HEADSET) MicKind.BLE else MicKind.OTHER
+}
+
+fun kindLabel(ctx: Context, k: MicKind): String = when (k) {
+    MicKind.BUILTIN -> ctx.getString(R.string.kind_builtin)
+    MicKind.BLUETOOTH -> "Bluetooth"
+    MicKind.BLE -> "Bluetooth LE"
+    MicKind.WIRED -> ctx.getString(R.string.kind_wired)
+    MicKind.USB -> "USB"
+    MicKind.OTHER -> ctx.getString(R.string.kind_other)
 }
 
 /** Микрофоны, с которых можно записывать. Телефонную линию и служебные входы скрываем. */
@@ -38,11 +49,12 @@ fun listMics(context: Context): List<MicDevice> {
     // подписываем их адресом, если он есть, иначе номером.
     val builtins = devices.filter { it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC }
     return devices.map { d ->
-        val base = d.productName?.toString()?.takeIf { it.isNotBlank() } ?: kindOf(d)
+        val base = d.productName?.toString()?.takeIf { it.isNotBlank() } ?: kindLabel(context, kindOf(d))
+        val phone = context.getString(R.string.phone_mic)
         val name = if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC && builtins.size > 1) {
             val addr = if (Build.VERSION.SDK_INT >= 28) d.address.takeIf { it.isNotBlank() } else null
-            "Микрофон телефона · ${addr ?: (builtins.indexOf(d) + 1)}"
-        } else if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) "Микрофон телефона" else base
+            "$phone · ${addr ?: (builtins.indexOf(d) + 1)}"
+        } else if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) phone else base
         MicDevice(deviceKey(d), name, kindOf(d), d.isBluetoothMic(), d.channelCounts.let { it.isEmpty() || it.any { c -> c >= 2 } } && !d.isBluetoothMic())
     }
 }

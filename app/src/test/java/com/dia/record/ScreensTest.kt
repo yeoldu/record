@@ -21,13 +21,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 import kotlin.math.abs
 import kotlin.math.sin
 
 /** Снимки основных экранов на тестовых данных — для проверки вёрстки без устройства. */
-class ScreensTest {
+@RunWith(Parameterized::class)
+class ScreensTest(private val locale: String) {
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}")
+        fun locales() = listOf("ru", "en", "ko", "ja")
+    }
+
     @get:Rule
-    val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_6, maxPercentDifference = 0.1)
+    val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_6.copy(locale = locale), maxPercentDifference = 0.1)
 
     private fun setup() {
         val lib = Library(paparazzi.context)
