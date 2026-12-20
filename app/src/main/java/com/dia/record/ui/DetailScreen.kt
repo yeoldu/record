@@ -404,9 +404,9 @@ private fun TranscriptCard(r: Recording) {
     }
 }
 
-/** Чёрная четверть круга в правом нижнем углу — кнопка «Назад», как в референсе. */
+/** Чёрная четверть круга с кнопкой «Назад» в правом нижнем углу, как в референсе. Общая для всех экранов, кроме главного. */
 @Composable
-private fun BackCorner(modifier: Modifier, onBack: () -> Unit) {
+internal fun BackCorner(modifier: Modifier, onBack: () -> Unit) {
     Box(
         modifier
             .size(112.dp)

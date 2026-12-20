@@ -3,6 +3,8 @@
     <string name="back">Назад</string>
     <string name="back_caps">НАЗАД</string>
     <string name="cancel">Отмена</string>
+    <string name="ok">ОК</string>
+    <string name="pick_date">Выбрать дату</string>
     <string name="save">Сохранить</string>
     <string name="delete">Удалить</string>
     <string name="close">Закрыть</string>
@@ -73,7 +75,6 @@
     <string name="engine_local">На телефоне</string>
     <string name="speech_lang">Язык речи</string>
     <string name="lang_auto">Определить автоматически</string>
-    <string name="lang_offline">офлайн</string>
     <string name="groq_key">Ключ Groq API</string>
     <string name="show_key">Показать ключ</string>
     <string name="hide_key">Скрыть ключ</string>

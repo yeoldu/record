@@ -3,6 +3,8 @@
     <string name="back">Zurück</string>
     <string name="back_caps">ZURÜCK</string>
     <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
+    <string name="pick_date">Datum wählen</string>
     <string name="save">Speichern</string>
     <string name="delete">Löschen</string>
     <string name="close">Schließen</string>
@@ -73,7 +75,6 @@
     <string name="engine_local">Auf dem Gerät</string>
     <string name="speech_lang">Gesprochene Sprache</string>
     <string name="lang_auto">Automatisch erkennen</string>
-    <string name="lang_offline">offline</string>
     <string name="groq_key">Groq-API-Schlüssel</string>
     <string name="show_key">Schlüssel anzeigen</string>
     <string name="hide_key">Schlüssel verbergen</string>

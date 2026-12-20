@@ -3,6 +3,8 @@
     <string name="back">Geri</string>
     <string name="back_caps">GERİ</string>
     <string name="cancel">İptal</string>
+    <string name="ok">Tamam</string>
+    <string name="pick_date">Tarih seç</string>
     <string name="save">Kaydet</string>
     <string name="delete">Sil</string>
     <string name="close">Kapat</string>
@@ -73,7 +75,6 @@
     <string name="engine_local">Telefonda</string>
     <string name="speech_lang">Konuşma dili</string>
     <string name="lang_auto">Otomatik algıla</string>
-    <string name="lang_offline">çevrimdışı</string>
     <string name="groq_key">Groq API anahtarı</string>
     <string name="show_key">Anahtarı göster</string>
     <string name="hide_key">Anahtarı gizle</string>

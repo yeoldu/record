@@ -1,5 +1,8 @@
 package com.dia.record.ui
 
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePicker
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
@@ -88,12 +91,22 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onRecord: () ->
     var newFolder by remember { mutableStateOf(false) }
     var editFolder by remember { mutableStateOf<Folder?>(null) }
     var quickSettings by remember { mutableStateOf(false) }
+    var pickDate by remember { mutableStateOf(false) }
 
     val weekDays = remember(weekOffset) { weekStart(weekOffset) }
     val daysWithRecords = remember(lib.recordings) { lib.recordings.map { dayKey(it.createdAt) }.toSet() }
     val visible = lib.recordings
         .filter { folderFilter == null || it.folderId == folderFilter }
         .filter { selectedDay == null || dayKey(it.createdAt) == selectedDay }
+
+    if (pickDate) DayPickerDialog(
+        initial = selectedDay?.let { dayStartFromKey(it) } ?: System.currentTimeMillis(),
+        onDismiss = { pickDate = false },
+    ) { day ->
+        pickDate = false
+        weekOffset = weekOffsetOf(day)
+        selectedDay = dayKey(day)
+    }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -103,7 +116,12 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onRecord: () ->
             item {
                 Column(Modifier.statusBarsPadding().padding(horizontal = DiaSpace.s5).padding(top = DiaSpace.s4)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        MonthPill(weekDays.first())
+                        // Месяц выбранного дня; без выбора — месяц сегодняшнего дня или четверга недели,
+                        // к которому относится большая часть её дней.
+                        MonthPill(
+                            selectedDay?.let { dayStartFromKey(it) } ?: if (weekOffset == 0) System.currentTimeMillis() else weekDays[3],
+                            onClick = { pickDate = true },
+                        )
                         Spacer(Modifier.weight(1f))
                         RoundIconButton(Icons.Rounded.Settings, stringResource(R.string.settings), onSettings)
                     }
@@ -176,12 +194,13 @@ fun HomeScreen(onOpen: (String) -> Unit, onSettings: () -> Unit, onRecord: () ->
 }
 
 @Composable
-private fun MonthPill(weekStartMs: Long, modifier: Modifier = Modifier) {
-    val month = localDate("LLLLyyyy", weekStartMs).replaceFirstChar { it.uppercase(appLocale) }
+private fun MonthPill(dayMs: Long, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val month = localDate("LLLLyyyy", dayMs).replaceFirstChar { it.uppercase(appLocale) }
     Column(
         modifier
             .clip(RoundedCornerShape(percent = 50))
             .background(inkColor())
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.pick_date), onClick = onClick)
             .padding(horizontal = DiaSpace.s6, vertical = DiaSpace.s3),
     ) {
         Text(stringResource(R.string.home_caption), style = DiaTheme.type.caption.copy(letterSpacing = 0.24.em, fontSize = 10.sp), color = onInkColor().copy(alpha = 0.7f))
@@ -386,6 +405,51 @@ private fun weekStart(offset: Int): List<Long> {
         add(Calendar.WEEK_OF_YEAR, offset)
     }
     return (0 until 7).map { i -> (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, i) }.timeInMillis }
+}
+
+/** На сколько недель неделя с днём [t] отстоит от текущей: то же значение, что принимает [weekStart]. */
+private fun weekOffsetOf(t: Long): Int {
+    val monday = { ms: Long ->
+        Calendar.getInstance().apply {
+            timeInMillis = ms
+            firstDayOfWeek = Calendar.MONDAY
+            set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+        }.timeInMillis
+    }
+    // Округление сглаживает переход на летнее время: между понедельниками бывает на час больше или меньше.
+    return Math.round((monday(t) - monday(System.currentTimeMillis())) / (7 * 24 * 3600_000.0)).toInt()
+}
+
+/**
+ * Календарь для выбора дня. DatePicker работает с полночью по UTC, поэтому
+ * местную дату переводим в UTC и обратно по полям года, месяца и дня.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DayPickerDialog(initial: Long, onDismiss: () -> Unit, onPick: (Long) -> Unit) {
+    val utc = java.util.TimeZone.getTimeZone("UTC")
+    val initialUtc = remember(initial) {
+        val local = Calendar.getInstance().apply { timeInMillis = initial }
+        Calendar.getInstance(utc).apply {
+            clear(); set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH))
+        }.timeInMillis
+    }
+    val state = rememberDatePickerState(initialSelectedDateMillis = initialUtc)
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(enabled = state.selectedDateMillis != null, onClick = {
+                val u = Calendar.getInstance(utc).apply { timeInMillis = state.selectedDateMillis!! }
+                onPick(Calendar.getInstance().apply {
+                    clear(); set(u.get(Calendar.YEAR), u.get(Calendar.MONTH), u.get(Calendar.DAY_OF_MONTH), 12, 0)
+                }.timeInMillis)
+            }) { Text(stringResource(R.string.ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    ) {
+        DatePicker(state = state, showModeToggle = false)
+    }
 }
 
 private fun dayStartFromKey(key: Int): Long = Calendar.getInstance().apply {

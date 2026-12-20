@@ -4,6 +4,8 @@
     <string name="back">Back</string>
     <string name="back_caps">BACK</string>
     <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="pick_date">Choose a date</string>
     <string name="save">Save</string>
     <string name="delete">Delete</string>
     <string name="close">Close</string>
@@ -74,7 +76,6 @@
     <string name="engine_local">On device</string>
     <string name="speech_lang">Speech language</string>
     <string name="lang_auto">Auto-detect</string>
-    <string name="lang_offline">offline</string>
     <string name="groq_key">Groq API key</string>
     <string name="show_key">Show key</string>
     <string name="hide_key">Hide key</string>

@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -52,6 +53,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -85,6 +87,8 @@ import com.dia.record.data.Engine
 import com.dia.record.data.ThemeMode
 import com.dia.record.data.speechLanguage
 import com.dia.record.data.speechLanguages
+import com.dia.record.data.speechLanguagesFor
+import com.dia.record.data.languageFits
 import com.dia.record.data.uiLanguages
 import com.dia.record.transcribe.Groq
 import com.dia.record.transcribe.Vosk
@@ -110,16 +114,28 @@ fun SettingsScreen(onBack: () -> Unit) {
     val uiLang = remember { AppLocale.current(ctx) }
     val systemLabel = stringResource(R.string.ui_lang_system)
     val autoLabel = stringResource(R.string.lang_auto)
-    val offline = stringResource(R.string.lang_offline)
 
+    // У каждого движка свой список языков. Если выбранный язык новому движку не подходит
+    // (автоопределение или язык без модели Vosk), берём язык системы, а если и его нет — английский.
+    LaunchedEffect(s.engine, s.language) {
+        if (!languageFits(s.engine, s.language)) {
+            val sys = java.util.Locale.getDefault().language
+            val fallback = when {
+                s.engine == Engine.GROQ -> ""
+                languageFits(Engine.LOCAL, sys) -> sys
+                else -> "en"
+            }
+            RecordApp.settings.update { it.copy(language = fallback) }
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().imePadding()
-            .padding(horizontal = DiaSpace.s5, vertical = DiaSpace.s4),
+            .padding(horizontal = DiaSpace.s5).padding(top = DiaSpace.s4, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(DiaSpace.s4),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RoundIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onBack)
-            Spacer(Modifier.width(DiaSpace.s4))
             Text(stringResource(R.string.settings), style = DiaTheme.type.h2, color = c.text)
         }
 
@@ -174,12 +190,14 @@ fun SettingsScreen(onBack: () -> Unit) {
             stringResource(R.string.storage_hint, "Android/data/${ctx.packageName}/files/Recordings"),
             style = DiaTheme.type.caption, color = c.textSubtle, modifier = Modifier.padding(horizontal = DiaSpace.s1),
         )
-        Spacer(Modifier.height(DiaSpace.s4))
+    }
+        BackCorner(Modifier.align(Alignment.BottomEnd), onBack)
     }
 
     if (pickSpeech) OptionDialog(
         title = stringResource(R.string.speech_lang),
-        options = listOf(Option("", autoLabel)) + speechLanguages.map { Option(it.code, it.name, if (it.vosk != null) offline else null) },
+        options = (if (s.engine == Engine.GROQ) listOf(Option("", autoLabel)) else emptyList()) +
+            speechLanguagesFor(s.engine).map { Option(it.code, it.name) },
         selected = s.language,
         onDismiss = { pickSpeech = false },
     ) { code -> RecordApp.settings.update { it.copy(language = code) }; pickSpeech = false }

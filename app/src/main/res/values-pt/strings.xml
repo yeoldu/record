@@ -3,6 +3,8 @@
     <string name="back">Voltar</string>
     <string name="back_caps">VOLTAR</string>
     <string name="cancel">Cancelar</string>
+    <string name="ok">OK</string>
+    <string name="pick_date">Escolher data</string>
     <string name="save">Salvar</string>
     <string name="delete">Excluir</string>
     <string name="close">Fechar</string>
@@ -73,7 +75,6 @@
     <string name="engine_local">No celular</string>
     <string name="speech_lang">Idioma da fala</string>
     <string name="lang_auto">Detectar automaticamente</string>
-    <string name="lang_offline">offline</string>
     <string name="groq_key">Chave da API do Groq</string>
     <string name="show_key">Mostrar chave</string>
     <string name="hide_key">Ocultar chave</string>

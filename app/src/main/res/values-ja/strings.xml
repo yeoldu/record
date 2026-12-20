@@ -3,6 +3,8 @@
     <string name="back">戻る</string>
     <string name="back_caps">戻る</string>
     <string name="cancel">キャンセル</string>
+    <string name="ok">OK</string>
+    <string name="pick_date">日付を選択</string>
     <string name="save">保存</string>
     <string name="delete">削除</string>
     <string name="close">閉じる</string>
@@ -73,7 +75,6 @@
     <string name="engine_local">端末で</string>
     <string name="speech_lang">話す言語</string>
     <string name="lang_auto">自動検出</string>
-    <string name="lang_offline">オフライン</string>
     <string name="groq_key">Groq APIキー</string>
     <string name="show_key">キーを表示</string>
     <string name="hide_key">キーを隠す</string>
