@@ -44,13 +44,15 @@
     <string name="resume">Продовжити</string>
     <string name="stop_save">Зупинити й зберегти</string>
     <string name="stop_hint">Стоп — зберегти запис</string>
-    <string name="stop_hint_headset">Стоп або кнопка гарнітури — зберегти запис</string>
     <string name="sec_mic">Мікрофон</string>
     <string name="mic_auto">Автоматично</string>
     <string name="mic_auto_desc">Той, що вибере система</string>
     <string name="mic_missing">Вибраний мікрофон відключено — запис піде з мікрофона за замовчуванням.</string>
     <string name="bt_permission">Дозволити доступ до Bluetooth-гарнітур</string>
     <string name="bt_hint">Bluetooth-гарнітура з’явиться в списку, коли підключена. Вона пише моно 16 кГц — так влаштований Bluetooth.</string>
+    <string name="bt_limit_hint">Android тримає для дзвінків обмежену кількість гарнітур, зазвичай дві, і в списку лише їхні мікрофони. На деяких телефонах ліміт можна підняти в параметрах розробника: «Максимальна кількість підключених аудіопристроїв Bluetooth».</string>
+    <string name="dev_settings_open">Відкрити параметри розробника</string>
+    <string name="dev_settings_off">Параметри розробника вимкнено: натисніть 7 разів на номер збірки в «Налаштування → Про телефон».</string>
     <string name="kind_builtin">Вбудований</string>
     <string name="kind_wired">Дротова гарнітура</string>
     <string name="kind_other">Інший</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">Стерео пишеться, якщо мікрофон має два канали. Для голосу вистачає моно, і файл удвічі менший.</string>
     <string name="sec_gain">Підсилення</string>
     <string name="gain_hint">Тихий мікрофон або запис здалеку — додайте. Якщо індикатор червоніє, звук перевантажено.</string>
-    <string name="sec_headset">Кнопка гарнітури</string>
-    <string name="headset_switch">Починати й зупиняти запис кнопкою гарнітури</string>
-    <string name="headset_hint">Запускає запис, коли застосунок відкрито; зупиняє й при вимкненому екрані. Одна вібрація — запис пішов, дві — збережено.</string>
     <string name="sec_transcription">Розшифровка</string>
     <string name="engine_local">На телефоні</string>
     <string name="speech_lang">Мова мовлення</string>

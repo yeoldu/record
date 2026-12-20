@@ -49,7 +49,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -77,7 +76,6 @@ import androidx.compose.ui.unit.dp
 import com.dia.record.AppLocale
 import com.dia.record.R
 import com.dia.record.RecordApp
-import com.dia.record.audio.HeadsetButtons
 import com.dia.record.audio.MicDevice
 import com.dia.record.audio.MicKind
 import com.dia.record.audio.kindLabel
@@ -140,19 +138,6 @@ fun SettingsScreen(onBack: () -> Unit) {
         }
 
         DiaCard { RecordSettingsContent(onRequestBluetooth = null) }
-
-        DiaCard {
-            SectionLabel(stringResource(R.string.sec_headset))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.headset_switch), style = DiaTheme.type.body, color = c.text, modifier = Modifier.weight(1f))
-                Spacer(Modifier.width(DiaSpace.s3))
-                Switch(checked = s.headsetButton, onCheckedChange = { on ->
-                    RecordApp.settings.update { it.copy(headsetButton = on) }
-                    HeadsetButtons.refresh(ctx)
-                })
-            }
-            Text(stringResource(R.string.headset_hint), style = DiaTheme.type.caption, color = c.textSubtle, modifier = Modifier.padding(top = DiaSpace.s2))
-        }
 
         DiaCard {
             SectionLabel(stringResource(R.string.sec_transcription))
@@ -294,6 +279,19 @@ private fun RecordSettingsContent(onRequestBluetooth: (() -> Unit)?) {
         stringResource(R.string.bt_hint),
         style = DiaTheme.type.caption, color = c.textSubtle, modifier = Modifier.padding(top = DiaSpace.s1),
     )
+    // Android держит для звонков ограниченное число гарнитур (обычно две), остальные не видны.
+    // Сам предел меняется только в параметрах разработчика, и не на всех телефонах.
+    Text(
+        stringResource(R.string.bt_limit_hint),
+        style = DiaTheme.type.caption, color = c.textSubtle, modifier = Modifier.padding(top = DiaSpace.s2),
+    )
+    TextButton(onClick = {
+        runCatching {
+            ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+        }.onFailure {
+            android.widget.Toast.makeText(ctx, ctx.getString(R.string.dev_settings_off), android.widget.Toast.LENGTH_LONG).show()
+        }
+    }) { Text(stringResource(R.string.dev_settings_open)) }
 
     Spacer(Modifier.height(DiaSpace.s5))
     SectionLabel(stringResource(R.string.sec_format))

@@ -44,13 +44,15 @@
     <string name="resume">Fortsetzen</string>
     <string name="stop_save">Stoppen und speichern</string>
     <string name="stop_hint">Stopp speichert die Aufnahme</string>
-    <string name="stop_hint_headset">Stopp oder die Headset-Taste speichert die Aufnahme</string>
     <string name="sec_mic">Mikrofon</string>
     <string name="mic_auto">Automatisch</string>
     <string name="mic_auto_desc">Das vom System gewählte</string>
     <string name="mic_missing">Das gewählte Mikrofon ist getrennt — das Standardmikrofon wird verwendet.</string>
     <string name="bt_permission">Zugriff auf Bluetooth-Headsets erlauben</string>
     <string name="bt_hint">Ein Bluetooth-Headset erscheint in der Liste, sobald es verbunden ist. Es nimmt in Mono mit 16 kHz auf — so funktioniert Bluetooth.</string>
+    <string name="bt_limit_hint">Android hält für Anrufe nur wenige Headsets bereit, meist zwei, und listet nur deren Mikrofone. Auf manchen Telefonen lässt sich das Limit in den Entwickleroptionen unter „Maximale Anzahl verbundener Bluetooth-Audiogeräte“ erhöhen.</string>
+    <string name="dev_settings_open">Entwickleroptionen öffnen</string>
+    <string name="dev_settings_off">Die Entwickleroptionen sind aus: Tippe in Einstellungen → Telefoninfo 7-mal auf die Build-Nummer.</string>
     <string name="kind_builtin">Eingebaut</string>
     <string name="kind_wired">Kabel-Headset</string>
     <string name="kind_other">Sonstiges</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">Stereo wird aufgenommen, wenn das Mikrofon zwei Kanäle hat. Für Sprache reicht Mono, und die Datei ist halb so groß.</string>
     <string name="sec_gain">Verstärkung</string>
     <string name="gain_hint">Leises Mikrofon oder Aufnahme aus der Ferne — erhöhen. Wird die Anzeige rot, ist der Ton übersteuert.</string>
-    <string name="sec_headset">Headset-Taste</string>
-    <string name="headset_switch">Aufnahme mit der Headset-Taste starten und stoppen</string>
-    <string name="headset_hint">Startet die Aufnahme bei geöffneter App und stoppt sie auch bei ausgeschaltetem Bildschirm. Einmal Vibration — Aufnahme läuft, zweimal — gespeichert.</string>
     <string name="sec_transcription">Transkription</string>
     <string name="engine_local">Auf dem Gerät</string>
     <string name="speech_lang">Gesprochene Sprache</string>

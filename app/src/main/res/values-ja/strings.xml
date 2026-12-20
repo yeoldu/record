@@ -44,13 +44,15 @@
     <string name="resume">再開</string>
     <string name="stop_save">停止して保存</string>
     <string name="stop_hint">停止で録音を保存</string>
-    <string name="stop_hint_headset">停止またはヘッドセットのボタンで保存</string>
     <string name="sec_mic">マイク</string>
     <string name="mic_auto">自動</string>
     <string name="mic_auto_desc">システムが選ぶマイク</string>
     <string name="mic_missing">選択したマイクが接続されていません。標準のマイクで録音します。</string>
     <string name="bt_permission">Bluetoothヘッドセットへのアクセスを許可</string>
     <string name="bt_hint">Bluetoothヘッドセットは接続すると一覧に表示されます。Bluetoothの仕様上、16kHzモノラルで録音されます。</string>
+    <string name="bt_limit_hint">Androidが通話用に保持するヘッドセットは通常2台までで、一覧にはそのマイクだけが表示されます。一部の端末では開発者向けオプションの「接続されたBluetoothオーディオデバイスの最大数」で上限を増やせます。</string>
+    <string name="dev_settings_open">開発者向けオプションを開く</string>
+    <string name="dev_settings_off">開発者向けオプションがオフです。設定 → デバイス情報でビルド番号を7回タップしてください。</string>
     <string name="kind_builtin">内蔵</string>
     <string name="kind_wired">有線ヘッドセット</string>
     <string name="kind_other">その他</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">マイクが2チャンネルならステレオで録音します。声ならモノラルで十分で、ファイルは半分の大きさです。</string>
     <string name="sec_gain">ゲイン</string>
     <string name="gain_hint">マイクの音が小さいときや離れて録音するときは上げてください。表示が赤くなったら音割れしています。</string>
-    <string name="sec_headset">ヘッドセットのボタン</string>
-    <string name="headset_switch">ヘッドセットのボタンで録音を開始・停止</string>
-    <string name="headset_hint">アプリを開いているときに録音を開始し、画面が消えていても停止できます。振動1回で開始、2回で保存。</string>
     <string name="sec_transcription">文字起こし</string>
     <string name="engine_local">端末で</string>
     <string name="speech_lang">話す言語</string>

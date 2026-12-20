@@ -30,8 +30,10 @@ enum class RecStatus { IDLE, STARTING, RECORDING, PAUSED }
 data class RecState(
     val status: RecStatus = RecStatus.IDLE,
     val elapsedMs: Long = 0,
-    /** Последние уровни сигнала 0..1 для живой волны, новые в конце. */
+    /** Последние уровни сигнала 0..1 для живой волны, новые в конце; в стерео — левого канала. */
     val levels: List<Float> = emptyList(),
+    /** Уровни правого канала; пусто, если запись моно. */
+    val levelsRight: List<Float> = emptyList(),
     val clipping: Boolean = false,
     val deviceName: String = "",
     /** Что реально пишется: например «M4A · 44.1 кГц · стерео». */
@@ -89,10 +91,15 @@ object Recorder {
     @SuppressLint("MissingPermission")
     private fun record(ctx: Context, s: AppSettings) {
         val am = ctx.getSystemService(AudioManager::class.java)
-        val device = findDevice(ctx, s.deviceKey)
-        val bluetooth = device?.isBluetoothMic() == true
+        var device = findDevice(ctx, s.deviceKey)
         val previousMode = am.mode
-        if (bluetooth) routeBluetooth(am, device!!)
+        // Гарнитура подключена, но Android сейчас держит звонковый канал на другой:
+        // переключаем его через внутренний звонок и ждём, пока появится её микрофон.
+        val scoAddr = scoAddress(s.deviceKey)
+        val viaCall = device == null && scoAddr != null && BluetoothCall.start(ctx, scoAddr)
+        if (viaCall) device = waitForSco(am, scoAddr!!)
+        val bluetooth = viaCall || device?.isBluetoothMic() == true
+        if (bluetooth && !viaCall) routeBluetooth(am, device!!)
 
         try {
             // Гарнитура по Bluetooth (HFP) отдаёт только моно 16 кГц, больше просить бессмысленно.
@@ -138,6 +145,7 @@ object Recorder {
             val buf = ShortArray(rate * ch / 20) // 50 мс
             var frames = 0L
             val levels = ArrayDeque<Float>()
+            val levelsRight = ArrayDeque<Float>()
             var clipUntil = 0L
             try {
                 while (running) {
@@ -145,21 +153,28 @@ object Recorder {
                     if (n <= 0) { if (n < 0) error(ctx.getString(R.string.err_mic_read, n)); continue }
                     if (paused) continue
                     val g = gain
+                    // В стерео сэмплы идут через один: чётные — левый канал, нечётные — правый.
                     var peak = 0
+                    var peakRight = 0
                     for (i in 0 until n) {
                         val v = (buf[i] * g).roundToInt().coerceIn(-32768, 32767)
                         buf[i] = v.toShort()
                         val a = abs(v)
-                        if (a > peak) peak = a
+                        if (ch == 2 && i % 2 == 1) { if (a > peakRight) peakRight = a } else if (a > peak) peak = a
                     }
                     sink.write(buf, n)
                     frames += n / ch
-                    if (peak >= 32700) clipUntil = frames + rate // красный индикатор держится секунду
+                    if (maxOf(peak, peakRight) >= 32700) clipUntil = frames + rate // красный индикатор держится секунду
                     levels.addLast(peak / 32768f)
                     if (levels.size > WAVE_POINTS) levels.removeFirst()
+                    if (ch == 2) {
+                        levelsRight.addLast(peakRight / 32768f)
+                        if (levelsRight.size > WAVE_POINTS) levelsRight.removeFirst()
+                    }
                     _state.value = _state.value.copy(
                         elapsedMs = frames * 1000 / rate,
                         levels = levels.toList(),
+                        levelsRight = levelsRight.toList(),
                         clipping = frames < clipUntil,
                     )
                 }
@@ -184,8 +199,21 @@ object Recorder {
             )
             _state.value = RecState(savedId = id)
         } finally {
-            if (bluetooth) releaseBluetooth(am, previousMode)
+            if (viaCall) BluetoothCall.end()
+            else if (bluetooth) releaseBluetooth(am, previousMode)
         }
+    }
+
+    /** Микрофон гарнитуры [address] появляется среди устройств ввода с задержкой после переключения. */
+    private fun waitForSco(am: AudioManager, address: String): AudioDeviceInfo? {
+        val until = System.currentTimeMillis() + 3000
+        while (System.currentTimeMillis() < until) {
+            am.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO && Build.VERSION.SDK_INT >= 28 && it.address == address
+            }?.let { return it }
+            Thread.sleep(100)
+        }
+        return null
     }
 
     /** Включает голосовой канал SCO, без него Bluetooth-микрофон молчит. */

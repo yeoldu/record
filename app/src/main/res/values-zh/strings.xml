@@ -44,13 +44,15 @@
     <string name="resume">继续</string>
     <string name="stop_save">停止并保存</string>
     <string name="stop_hint">按停止保存录音</string>
-    <string name="stop_hint_headset">按停止或耳机按钮保存录音</string>
     <string name="sec_mic">麦克风</string>
     <string name="mic_auto">自动</string>
     <string name="mic_auto_desc">由系统选择</string>
     <string name="mic_missing">所选麦克风已断开，将使用默认麦克风录音。</string>
     <string name="bt_permission">允许访问蓝牙耳机</string>
     <string name="bt_hint">蓝牙耳机连接后会出现在列表中。受蓝牙限制，录音为 16 kHz 单声道。</string>
+    <string name="bt_limit_hint">Android 通话时最多保持有限数量的耳机（通常两个），列表中只显示它们的麦克风。部分手机可在开发者选项的“已连接的蓝牙音频设备上限”中提高上限。</string>
+    <string name="dev_settings_open">打开开发者选项</string>
+    <string name="dev_settings_off">开发者选项已关闭：在 设置 → 关于手机 中连续点按版本号 7 次。</string>
     <string name="kind_builtin">内置</string>
     <string name="kind_wired">有线耳机</string>
     <string name="kind_other">其他</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">麦克风有两个声道时录制立体声。人声用单声道就够了，文件也小一半。</string>
     <string name="sec_gain">增益</string>
     <string name="gain_hint">麦克风声音小或距离远时调高。指示变红表示声音过载。</string>
-    <string name="sec_headset">耳机按钮</string>
-    <string name="headset_switch">用耳机按钮开始和停止录音</string>
-    <string name="headset_hint">应用打开时可开始录音；即使屏幕关闭也能停止。振动一次表示开始，两次表示已保存。</string>
     <string name="sec_transcription">语音转文字</string>
     <string name="engine_local">在手机上</string>
     <string name="speech_lang">语音语言</string>

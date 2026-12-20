@@ -44,13 +44,15 @@
     <string name="resume">Reprendre</string>
     <string name="stop_save">Arrêter et enregistrer</string>
     <string name="stop_hint">Stop enregistre le fichier</string>
-    <string name="stop_hint_headset">Stop ou le bouton du casque enregistre le fichier</string>
     <string name="sec_mic">Micro</string>
     <string name="mic_auto">Automatique</string>
     <string name="mic_auto_desc">Celui que choisit le système</string>
     <string name="mic_missing">Le micro choisi est déconnecté : le micro par défaut sera utilisé.</string>
     <string name="bt_permission">Autoriser l’accès aux casques Bluetooth</string>
     <string name="bt_hint">Un casque Bluetooth apparaît dans la liste une fois connecté. Il enregistre en mono 16 kHz : c’est une limite du Bluetooth.</string>
+    <string name="bt_limit_hint">Android ne garde pour les appels qu’un nombre limité de casques, généralement deux, et seuls leurs micros sont listés. Sur certains téléphones, la limite se règle dans Options pour les développeurs → « Nombre maximal d’appareils audio Bluetooth connectés ».</string>
+    <string name="dev_settings_open">Ouvrir les options pour les développeurs</string>
+    <string name="dev_settings_off">Les options pour les développeurs sont désactivées : touchez 7 fois le numéro de build dans Paramètres → À propos du téléphone.</string>
     <string name="kind_builtin">Intégré</string>
     <string name="kind_wired">Casque filaire</string>
     <string name="kind_other">Autre</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">La stéréo est enregistrée si le micro a deux canaux. Pour la voix, le mono suffit et le fichier est deux fois plus petit.</string>
     <string name="sec_gain">Gain</string>
     <string name="gain_hint">Micro faible ou enregistrement à distance : augmentez. Si l’indicateur rougit, le son sature.</string>
-    <string name="sec_headset">Bouton du casque</string>
-    <string name="headset_switch">Démarrer et arrêter l’enregistrement avec le bouton du casque</string>
-    <string name="headset_hint">Démarre l’enregistrement quand l’app est ouverte et l’arrête même écran éteint. Une vibration : c’est parti ; deux : enregistré.</string>
     <string name="sec_transcription">Transcription</string>
     <string name="engine_local">Sur le téléphone</string>
     <string name="speech_lang">Langue parlée</string>

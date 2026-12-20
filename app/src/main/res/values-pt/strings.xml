@@ -44,13 +44,15 @@
     <string name="resume">Continuar</string>
     <string name="stop_save">Parar e salvar</string>
     <string name="stop_hint">Parar salva a gravação</string>
-    <string name="stop_hint_headset">Parar ou o botão do fone salva a gravação</string>
     <string name="sec_mic">Microfone</string>
     <string name="mic_auto">Automático</string>
     <string name="mic_auto_desc">O que o sistema escolher</string>
     <string name="mic_missing">O microfone escolhido está desconectado — será usado o padrão.</string>
     <string name="bt_permission">Permitir acesso a fones Bluetooth</string>
     <string name="bt_hint">O fone Bluetooth aparece na lista quando está conectado. Ele grava em mono a 16 kHz — é assim que o Bluetooth funciona.</string>
+    <string name="bt_limit_hint">O Android mantém para chamadas um número limitado de fones, geralmente dois, e só os microfones deles aparecem na lista. Em alguns telefones o limite pode ser aumentado em Opções do desenvolvedor → “Máximo de dispositivos de áudio Bluetooth conectados”.</string>
+    <string name="dev_settings_open">Abrir opções do desenvolvedor</string>
+    <string name="dev_settings_off">As opções do desenvolvedor estão desativadas: toque 7 vezes no número da versão em Configurações → Sobre o telefone.</string>
     <string name="kind_builtin">Integrado</string>
     <string name="kind_wired">Fone com fio</string>
     <string name="kind_other">Outro</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">Grava em estéreo se o microfone tiver dois canais. Para voz, mono basta e o arquivo fica com metade do tamanho.</string>
     <string name="sec_gain">Ganho</string>
     <string name="gain_hint">Microfone baixo ou gravação de longe — aumente. Se o indicador ficar vermelho, o som está saturado.</string>
-    <string name="sec_headset">Botão do fone</string>
-    <string name="headset_switch">Iniciar e parar a gravação pelo botão do fone</string>
-    <string name="headset_hint">Inicia a gravação com o app aberto e para mesmo com a tela desligada. Uma vibração — gravando; duas — salvo.</string>
     <string name="sec_transcription">Transcrição</string>
     <string name="engine_local">No celular</string>
     <string name="speech_lang">Idioma da fala</string>

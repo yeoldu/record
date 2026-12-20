@@ -44,13 +44,15 @@
     <string name="resume">계속</string>
     <string name="stop_save">정지 후 저장</string>
     <string name="stop_hint">정지를 누르면 저장됩니다</string>
-    <string name="stop_hint_headset">정지 또는 이어폰 버튼을 누르면 저장됩니다</string>
     <string name="sec_mic">마이크</string>
     <string name="mic_auto">자동</string>
     <string name="mic_auto_desc">시스템이 고른 마이크</string>
     <string name="mic_missing">선택한 마이크가 연결되어 있지 않아 기본 마이크로 녹음합니다.</string>
     <string name="bt_permission">블루투스 헤드셋 접근 허용</string>
     <string name="bt_hint">블루투스 헤드셋은 연결되면 목록에 나타납니다. 블루투스 특성상 16kHz 모노로 녹음됩니다.</string>
+    <string name="bt_limit_hint">Android는 통화용 헤드셋을 보통 두 개까지만 유지하며, 목록에는 그 마이크만 표시됩니다. 일부 휴대전화에서는 개발자 옵션의 ‘연결된 최대 블루투스 오디오 기기’에서 한도를 늘릴 수 있습니다.</string>
+    <string name="dev_settings_open">개발자 옵션 열기</string>
+    <string name="dev_settings_off">개발자 옵션이 꺼져 있습니다. 설정 → 휴대전화 정보에서 빌드 번호를 7번 누르세요.</string>
     <string name="kind_builtin">내장</string>
     <string name="kind_wired">유선 헤드셋</string>
     <string name="kind_other">기타</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">마이크가 2채널이면 스테레오로 녹음됩니다. 음성에는 모노로 충분하고 파일 크기는 절반입니다.</string>
     <string name="sec_gain">증폭</string>
     <string name="gain_hint">마이크가 작거나 멀리서 녹음한다면 올리세요. 표시가 빨개지면 소리가 과부하입니다.</string>
-    <string name="sec_headset">이어폰 버튼</string>
-    <string name="headset_switch">이어폰 버튼으로 녹음 시작·정지</string>
-    <string name="headset_hint">앱이 열려 있을 때 녹음을 시작하고, 화면이 꺼져 있어도 정지합니다. 진동 한 번은 시작, 두 번은 저장입니다.</string>
     <string name="sec_transcription">텍스트 변환</string>
     <string name="engine_local">기기에서</string>
     <string name="speech_lang">음성 언어</string>

@@ -45,13 +45,15 @@
     <string name="resume">Resume</string>
     <string name="stop_save">Stop and save</string>
     <string name="stop_hint">Stop saves the recording</string>
-    <string name="stop_hint_headset">Stop or the headset button saves the recording</string>
     <string name="sec_mic">Microphone</string>
     <string name="mic_auto">Automatic</string>
     <string name="mic_auto_desc">The one the system picks</string>
     <string name="mic_missing">The selected microphone is disconnected — the default one will be used.</string>
     <string name="bt_permission">Allow access to Bluetooth headsets</string>
     <string name="bt_hint">A Bluetooth headset appears in the list when it is connected. It records mono at 16 kHz — that is how Bluetooth works.</string>
+    <string name="bt_limit_hint">Android keeps a limited number of headsets for calls, usually two, and only their microphones are listed. On some phones the limit can be raised in Developer options → “Maximum connected Bluetooth audio devices”.</string>
+    <string name="dev_settings_open">Open developer options</string>
+    <string name="dev_settings_off">Developer options are turned off: tap the build number 7 times in Settings → About phone.</string>
     <string name="kind_builtin">Built-in</string>
     <string name="kind_wired">Wired headset</string>
     <string name="kind_other">Other</string>
@@ -69,9 +71,6 @@
     <string name="stereo_hint">Stereo is recorded if the microphone has two channels. Mono is enough for voice and the file is half the size.</string>
     <string name="sec_gain">Gain</string>
     <string name="gain_hint">Quiet microphone or a distant speaker — turn it up. If the indicator turns red, the sound is overloaded.</string>
-    <string name="sec_headset">Headset button</string>
-    <string name="headset_switch">Start and stop recording with the headset button</string>
-    <string name="headset_hint">Starts while the app is open; stops even with the screen off. One vibration — recording started, two — saved.</string>
     <string name="sec_transcription">Transcription</string>
     <string name="engine_local">On device</string>
     <string name="speech_lang">Speech language</string>

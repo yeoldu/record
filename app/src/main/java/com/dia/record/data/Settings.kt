@@ -45,8 +45,6 @@ data class AppSettings(
     /** Код языка речи (см. speechLanguages); пусто — Groq определит сам. Vosk берёт модель этого языка. */
     val language: String = "ru",
     val theme: ThemeMode = ThemeMode.SYSTEM,
-    /** Кнопка на гарнитуре (play/pause или «ответить») начинает и останавливает запись. */
-    val headsetButton: Boolean = true,
 )
 
 class SettingsStore(context: Context) {
@@ -76,7 +74,6 @@ class SettingsStore(context: Context) {
             groqKey = prefs.getString("groqKey", d.groqKey)!!,
             groqModel = prefs.getString("groqModel", d.groqModel)!!,
             language = prefs.getString("language", d.language)!!,
-            headsetButton = prefs.getBoolean("headsetButton", d.headsetButton),
             theme = runCatching { ThemeMode.valueOf(prefs.getString("theme", d.theme.name)!!) }.getOrDefault(d.theme),
         )
     }
@@ -93,7 +90,6 @@ class SettingsStore(context: Context) {
             .putString("groqKey", s.groqKey)
             .putString("groqModel", s.groqModel)
             .putString("language", s.language)
-            .putBoolean("headsetButton", s.headsetButton)
             .putString("theme", s.theme.name)
             .apply()
     }

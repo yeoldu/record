@@ -44,13 +44,15 @@
     <string name="resume">Devam et</string>
     <string name="stop_save">Durdur ve kaydet</string>
     <string name="stop_hint">Durdur kaydı saklar</string>
-    <string name="stop_hint_headset">Durdur veya kulaklık düğmesi kaydı saklar</string>
     <string name="sec_mic">Mikrofon</string>
     <string name="mic_auto">Otomatik</string>
     <string name="mic_auto_desc">Sistemin seçtiği</string>
     <string name="mic_missing">Seçilen mikrofon bağlı değil — varsayılan mikrofon kullanılacak.</string>
     <string name="bt_permission">Bluetooth kulaklıklara erişime izin ver</string>
     <string name="bt_hint">Bluetooth kulaklık bağlandığında listede görünür. Bluetooth’un yapısı gereği 16 kHz mono kaydeder.</string>
+    <string name="bt_limit_hint">Android aramalar için sınırlı sayıda kulaklık tutar, genellikle iki, ve listede yalnızca onların mikrofonları görünür. Bazı telefonlarda sınır Geliştirici seçenekleri → “Maksimum bağlı Bluetooth ses cihazı” bölümünden artırılabilir.</string>
+    <string name="dev_settings_open">Geliştirici seçeneklerini aç</string>
+    <string name="dev_settings_off">Geliştirici seçenekleri kapalı: Ayarlar → Telefon hakkında bölümünde yapı numarasına 7 kez dokunun.</string>
     <string name="kind_builtin">Dahili</string>
     <string name="kind_wired">Kablolu kulaklık</string>
     <string name="kind_other">Diğer</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">Mikrofonun iki kanalı varsa stereo kaydedilir. Ses için mono yeterlidir ve dosya yarı boyuttadır.</string>
     <string name="sec_gain">Kazanç</string>
     <string name="gain_hint">Mikrofon kısık ya da uzaktan kayıt yapıyorsanız artırın. Gösterge kırmızıya dönerse ses aşırı yüklenmiştir.</string>
-    <string name="sec_headset">Kulaklık düğmesi</string>
-    <string name="headset_switch">Kaydı kulaklık düğmesiyle başlat ve durdur</string>
-    <string name="headset_hint">Uygulama açıkken kaydı başlatır, ekran kapalıyken bile durdurur. Bir titreşim — kayıt başladı, iki — kaydedildi.</string>
     <string name="sec_transcription">Yazıya dökme</string>
     <string name="engine_local">Telefonda</string>
     <string name="speech_lang">Konuşma dili</string>

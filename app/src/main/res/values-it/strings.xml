@@ -44,13 +44,15 @@
     <string name="resume">Riprendi</string>
     <string name="stop_save">Ferma e salva</string>
     <string name="stop_hint">Stop salva la registrazione</string>
-    <string name="stop_hint_headset">Stop o il tasto delle cuffie salva la registrazione</string>
     <string name="sec_mic">Microfono</string>
     <string name="mic_auto">Automatico</string>
     <string name="mic_auto_desc">Quello scelto dal sistema</string>
     <string name="mic_missing">Il microfono scelto è scollegato: verrà usato quello predefinito.</string>
     <string name="bt_permission">Consenti l’accesso alle cuffie Bluetooth</string>
     <string name="bt_hint">Le cuffie Bluetooth compaiono nell’elenco quando sono collegate. Registrano in mono a 16 kHz: è un limite del Bluetooth.</string>
+    <string name="bt_limit_hint">Android tiene per le chiamate un numero limitato di cuffie, di solito due, e nell’elenco compaiono solo i loro microfoni. Su alcuni telefoni il limite si alza in Opzioni sviluppatore → «Numero massimo di dispositivi audio Bluetooth connessi».</string>
+    <string name="dev_settings_open">Apri opzioni sviluppatore</string>
+    <string name="dev_settings_off">Le opzioni sviluppatore sono disattivate: tocca 7 volte il numero build in Impostazioni → Info sul telefono.</string>
     <string name="kind_builtin">Integrato</string>
     <string name="kind_wired">Cuffie con filo</string>
     <string name="kind_other">Altro</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">Registra in stereo se il microfono ha due canali. Per la voce basta il mono e il file è grande la metà.</string>
     <string name="sec_gain">Guadagno</string>
     <string name="gain_hint">Microfono debole o registrazione da lontano: alzalo. Se l’indicatore diventa rosso, il suono satura.</string>
-    <string name="sec_headset">Tasto delle cuffie</string>
-    <string name="headset_switch">Avvia e ferma la registrazione con il tasto delle cuffie</string>
-    <string name="headset_hint">Avvia la registrazione con l’app aperta e la ferma anche a schermo spento. Una vibrazione: registrazione avviata; due: salvata.</string>
     <string name="sec_transcription">Trascrizione</string>
     <string name="engine_local">Sul telefono</string>
     <string name="speech_lang">Lingua parlata</string>

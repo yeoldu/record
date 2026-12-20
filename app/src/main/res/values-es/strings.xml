@@ -44,13 +44,15 @@
     <string name="resume">Continuar</string>
     <string name="stop_save">Detener y guardar</string>
     <string name="stop_hint">Detener guarda la grabación</string>
-    <string name="stop_hint_headset">Detener o el botón de los auriculares guarda la grabación</string>
     <string name="sec_mic">Micrófono</string>
     <string name="mic_auto">Automático</string>
     <string name="mic_auto_desc">El que elija el sistema</string>
     <string name="mic_missing">El micrófono elegido está desconectado: se usará el predeterminado.</string>
     <string name="bt_permission">Permitir acceso a auriculares Bluetooth</string>
     <string name="bt_hint">Los auriculares Bluetooth aparecen en la lista cuando están conectados. Graban en mono a 16 kHz: así funciona Bluetooth.</string>
+    <string name="bt_limit_hint">Android mantiene para llamadas un número limitado de auriculares, normalmente dos, y en la lista solo aparecen sus micrófonos. En algunos teléfonos el límite se puede subir en Opciones para desarrolladores → «Máximo de dispositivos de audio Bluetooth conectados».</string>
+    <string name="dev_settings_open">Abrir opciones para desarrolladores</string>
+    <string name="dev_settings_off">Las opciones para desarrolladores están desactivadas: toca 7 veces el número de compilación en Ajustes → Información del teléfono.</string>
     <string name="kind_builtin">Integrado</string>
     <string name="kind_wired">Auriculares con cable</string>
     <string name="kind_other">Otro</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">Se graba en estéreo si el micrófono tiene dos canales. Para la voz basta con mono y el archivo ocupa la mitad.</string>
     <string name="sec_gain">Ganancia</string>
     <string name="gain_hint">Si el micrófono suena bajo o grabas de lejos, súbela. Si el indicador se pone rojo, el sonido se satura.</string>
-    <string name="sec_headset">Botón de los auriculares</string>
-    <string name="headset_switch">Iniciar y detener la grabación con el botón de los auriculares</string>
-    <string name="headset_hint">Inicia la grabación con la app abierta y la detiene incluso con la pantalla apagada. Una vibración: grabando; dos: guardado.</string>
     <string name="sec_transcription">Transcripción</string>
     <string name="engine_local">En el teléfono</string>
     <string name="speech_lang">Idioma del habla</string>

@@ -105,7 +105,14 @@ fun RecordingScreen(rec: RecState) {
             )
         }
         Spacer(Modifier.height(DiaSpace.s6))
-        Waveform(rec.levels, Modifier.fillMaxWidth().height(120.dp))
+        if (rec.levelsRight.isEmpty()) {
+            Waveform(rec.levels, Modifier.fillMaxWidth().height(120.dp))
+        } else {
+            // Стерео: своя волна у каждого канала, например у двух передатчиков приёмника.
+            ChannelWave("L", rec.levels)
+            Spacer(Modifier.height(DiaSpace.s3))
+            ChannelWave("R", rec.levelsRight)
+        }
         Spacer(Modifier.height(DiaSpace.s3))
         Text(
             if (rec.clipping) stringResource(R.string.rec_clipping) else " ",
@@ -143,7 +150,15 @@ fun RecordingScreen(rec: RecState) {
             Spacer(Modifier.size(56.dp))
         }
         Spacer(Modifier.height(DiaSpace.s2))
-        Text(stringResource(if (settings.headsetButton) R.string.stop_hint_headset else R.string.stop_hint), style = DiaTheme.type.caption, color = c.textSubtle)
+        Text(stringResource(R.string.stop_hint), style = DiaTheme.type.caption, color = c.textSubtle)
+    }
+}
+
+@Composable
+private fun ChannelWave(label: String, levels: List<Float>) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = DiaTheme.type.caption, color = DiaTheme.colors.textSubtle, modifier = Modifier.width(20.dp))
+        Waveform(levels, Modifier.weight(1f).height(56.dp))
     }
 }
 

@@ -31,7 +31,6 @@ class RecorderService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private val scope = CoroutineScope(Dispatchers.Main)
     private var watcher: Job? = null
-    private var holdsHeadset = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -50,23 +49,18 @@ class RecorderService : Service() {
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "record:recording").apply { acquire(6 * 60 * 60 * 1000L) }
         watcher = scope.launch {
             Recorder.state.distinctUntilChangedBy { it.status }.collect {
-                HeadsetButtons.updateState()
                 if (it.status == RecStatus.RECORDING || it.status == RecStatus.PAUSED) {
                     getSystemService(NotificationManager::class.java)
                         .notify(NOTIFICATION_ID, buildNotification(it.status == RecStatus.PAUSED))
                 }
             }
         }
-        HeadsetButtons.acquire(this)
-        holdsHeadset = true
         Recorder.start(this, RecordApp.settings.value) { scope.launch { stopSelf() } }
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
         watcher?.cancel()
-        if (holdsHeadset) HeadsetButtons.release()
-        HeadsetButtons.updateState()
         wakeLock?.takeIf { it.isHeld }?.release()
         super.onDestroy()
     }

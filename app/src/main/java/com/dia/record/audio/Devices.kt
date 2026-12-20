@@ -11,6 +11,7 @@ import com.dia.record.R
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 
 data class MicDevice(val key: String, val name: String, val kind: MicKind, val isBluetooth: Boolean, val stereo: Boolean)
 
@@ -48,7 +49,7 @@ fun listMics(context: Context): List<MicDevice> {
     // У встроенного микрофона несколько записей (низ, верх, задний) с одинаковым именем телефона:
     // подписываем их адресом, если он есть, иначе номером.
     val builtins = devices.filter { it.type == AudioDeviceInfo.TYPE_BUILTIN_MIC }
-    return devices.map { d ->
+    val visible = devices.map { d ->
         val base = d.productName?.toString()?.takeIf { it.isNotBlank() } ?: kindLabel(context, kindOf(d))
         val phone = context.getString(R.string.phone_mic)
         val name = if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC && builtins.size > 1) {
@@ -57,6 +58,22 @@ fun listMics(context: Context): List<MicDevice> {
         } else if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) phone else base
         MicDevice(deviceKey(d), name, kindOf(d), d.isBluetoothMic(), d.channelCounts.let { it.isEmpty() || it.any { c -> c >= 2 } } && !d.isBluetoothMic())
     }
+    // Гарнитуры, которые подключены для звонков, но сейчас не выбраны Android: их микрофона нет
+    // среди устройств ввода, пока на них не переведён звонковый канал (это делает BluetoothCall).
+    // Ключ тот же, что у видимой гарнитуры, поэтому выбор не теряется, когда она становится активной.
+    val shownAddresses = if (Build.VERSION.SDK_INT >= 28) devices.filter { it.isBluetoothMic() }.map { it.address }.toSet() else emptySet()
+    val hidden = BtHeadsets.devices.value.filter { it.address !in shownAddresses }.map { h ->
+        MicDevice(scoKey(h), h.name, MicKind.BLUETOOTH, isBluetooth = true, stereo = false)
+    }
+    return visible + hidden
+}
+
+fun scoKey(h: BtHeadset) = "${AudioDeviceInfo.TYPE_BLUETOOTH_SCO}|${h.address}|${h.name}"
+
+/** Адрес Bluetooth-гарнитуры из ключа микрофона, если это гарнитура для звонков; иначе null. */
+fun scoAddress(key: String): String? {
+    val parts = key.split('|')
+    return if (parts.size >= 2 && parts[0] == AudioDeviceInfo.TYPE_BLUETOOTH_SCO.toString() && parts[1].isNotBlank()) parts[1] else null
 }
 
 fun deviceKey(d: AudioDeviceInfo): String {
@@ -77,5 +94,7 @@ fun micsFlow(context: Context): Flow<List<MicDevice>> = callbackFlow {
     }
     trySend(listMics(context))
     am.registerAudioDeviceCallback(cb, Handler(Looper.getMainLooper()))
-    awaitClose { am.unregisterAudioDeviceCallback(cb) }
+    BtHeadsets.start(context)
+    val headsets = launch { BtHeadsets.devices.collect { trySend(listMics(context)) } }
+    awaitClose { am.unregisterAudioDeviceCallback(cb); headsets.cancel() }
 }

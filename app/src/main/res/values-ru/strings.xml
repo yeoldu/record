@@ -44,13 +44,15 @@
     <string name="resume">Продолжить</string>
     <string name="stop_save">Остановить и сохранить</string>
     <string name="stop_hint">Стоп — сохранить запись</string>
-    <string name="stop_hint_headset">Стоп или кнопка гарнитуры — сохранить запись</string>
     <string name="sec_mic">Микрофон</string>
     <string name="mic_auto">Автоматически</string>
     <string name="mic_auto_desc">Тот, что выберет система</string>
     <string name="mic_missing">Выбранный микрофон отключён — запись пойдёт с микрофона по умолчанию.</string>
     <string name="bt_permission">Разрешить доступ к Bluetooth-гарнитурам</string>
     <string name="bt_hint">Bluetooth-гарнитура появится в списке, когда подключена. Она пишет моно 16 кГц — так устроен Bluetooth.</string>
+    <string name="bt_limit_hint">Android держит для звонков ограниченное число гарнитур, обычно две, и в списке только их микрофоны. На некоторых телефонах предел можно поднять в параметрах разработчика: «Максимальное количество подключённых аудиоустройств Bluetooth».</string>
+    <string name="dev_settings_open">Открыть параметры разработчика</string>
+    <string name="dev_settings_off">Параметры разработчика выключены: нажмите 7 раз на номер сборки в «Настройки → Сведения о телефоне».</string>
     <string name="kind_builtin">Встроенный</string>
     <string name="kind_wired">Проводная гарнитура</string>
     <string name="kind_other">Другой</string>
@@ -68,9 +70,6 @@
     <string name="stereo_hint">Стерео пишется, если у микрофона два канала. Для голоса хватает моно, и файл вдвое меньше.</string>
     <string name="sec_gain">Усиление</string>
     <string name="gain_hint">Тихий микрофон или запись издалека — прибавьте. Если индикатор краснеет, звук перегружен.</string>
-    <string name="sec_headset">Кнопка гарнитуры</string>
-    <string name="headset_switch">Начинать и останавливать запись кнопкой гарнитуры</string>
-    <string name="headset_hint">Запускает запись, когда приложение открыто; останавливает и при выключенном экране. Одна вибрация — запись пошла, две — сохранена.</string>
     <string name="sec_transcription">Расшифровка</string>
     <string name="engine_local">На телефоне</string>
     <string name="speech_lang">Язык речи</string>

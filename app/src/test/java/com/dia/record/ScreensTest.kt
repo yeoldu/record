@@ -73,7 +73,23 @@ class ScreensTest(private val locale: String) {
         setup()
         val levels = (0 until 120).map { abs(sin(it / 5.0)).toFloat() * 0.6f }
         paparazzi.snapshot {
-            Themed(false) { RecordingScreen(RecState(RecStatus.RECORDING, 83_000, levels, false, "Galaxy Buds2 Pro", "M4A · 16 кГц · моно")) }
+            Themed(false) {
+                RecordingScreen(
+                    RecState(RecStatus.RECORDING, 83_000, levels, deviceName = "Galaxy Buds2 Pro", config = "M4A · 16 кГц · моно")
+                )
+            }
+        }
+    }
+    @Test fun recordingStereo() {
+        setup()
+        val left = (0 until 120).map { abs(sin(it / 5.0)).toFloat() * 0.6f }
+        val right = (0 until 120).map { abs(sin(it / 3.0 + 1)).toFloat() * 0.3f }
+        paparazzi.snapshot {
+            Themed(false) {
+                RecordingScreen(
+                    RecState(RecStatus.RECORDING, 83_000, left, right, deviceName = "DJI Mic Mini", config = "M4A · 48 кГц · стерео")
+                )
+            }
         }
     }
 }
